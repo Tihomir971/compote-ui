@@ -45,11 +45,15 @@
 			'data-active:text-primary data-active:opacity-100'
 		)}
 	>
-		{#if isFiltered}
-			<PhFunnelFill class="size-3.5" />
-		{:else}
-			<PhFunnel class="size-3.5" />
-		{/if}
+		{#snippet asChild(props)}
+			<button {...props()}>
+				{#if isFiltered}
+					<PhFunnelFill class="size-3.5" />
+				{:else}
+					<PhFunnel class="size-3.5" />
+				{/if}
+			</button>
+		{/snippet}
 	</Popover.Trigger>
 
 	<Popover.Content class="flex w-64 flex-col gap-3 p-3" showArrow={false}>

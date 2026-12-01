@@ -31,7 +31,8 @@
 		"!dist/**/*.test.*",
 		"!dist/**/*.spec.*",
 		"skills",
-		"!skills/_artifacts"
+		"!skills/_artifacts",
+		"CHANGELOG.md"
 	],
 	"sideEffects": [
 		"**/*.css",
@@ -61,7 +62,7 @@
 	},
 	"peerDependencies": {
 		"@tanstack/svelte-table": ">=9.1.0 <10",
-		"svelte": "^5.0.0",
+		"svelte": "^5.29.0",
 		"write-excel-file": "^4.1.0"
 	},
 	"peerDependenciesMeta": {
@@ -111,7 +112,7 @@
 		"tanstack-intent"
 	],
 	"dependencies": {
-		"@ark-ui/svelte": "^5.24.3",
+		"@ark-ui/svelte": "^5.25.2",
 		"@fontsource-variable/nunito-sans": "^5.2.7",
 		"@internationalized/date": "^3.12.4",
 		"@tanstack/svelte-virtual": "^3.13.45",

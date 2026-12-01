@@ -172,9 +172,7 @@ Composable floating panel anchored to a trigger.
 
 ```svelte
 <Popover.Root>
-	<Popover.Trigger>
-		<Button>Open Popover</Button>
-	</Popover.Trigger>
+	<Popover.Trigger>Open Popover</Popover.Trigger>
 	<Popover.Content>
 		<Popover.Title>Popover Title</Popover.Title>
 		<Popover.Description>Content here.</Popover.Description>
@@ -183,12 +181,25 @@ Composable floating panel anchored to a trigger.
 </Popover.Root>
 ```
 
+`Popover.Trigger` renders the `<button>` itself, styled like `Button` (accepts the same `variant` /
+`size`, default `variant="default"`) — don't nest a `<Button>` inside it (that is a button in a
+button). For a fully custom trigger, render your own element with `asChild`; `class` is then passed
+through untouched:
+
+```svelte
+<Popover.Trigger class="underline decoration-dotted">
+	{#snippet asChild(props)}
+		<button {...props()}>$12.40</button>
+	{/snippet}
+</Popover.Trigger>
+```
+
 `Popover.Content` accepts `showArrow?: boolean` (default `true`) and forwards other props to Ark's
 `Popover.Content`. Control placement via `<Popover.Root positioning={{ placement: 'right' }}>`.
 
 The dialog is labelled automatically: while a `Popover.Title` / `Popover.Description` is rendered
 inside, `Popover.Content` gets `aria-labelledby` / `aria-describedby` pointing at it — no `ids` or
-manual `aria-*` needed (Zag alone misses them because content mounts lazily). An explicit
+manual `aria-*` needed (Zag tracks them, including when content mounts lazily). An explicit
 `aria-labelledby` / `aria-describedby` (or `aria-label`, for the title) on `Popover.Content` wins.
 
 ## HoverCard
@@ -220,9 +231,7 @@ Namespace export wrapping Ark UI Tooltip — short text hint shown on hover/focu
 
 ```svelte
 <Tooltip.Root>
-	<Tooltip.Trigger>
-		<Button variant="ghost" size="icon" aria-label="Info"><PhInfo /></Button>
-	</Tooltip.Trigger>
+	<Tooltip.Trigger aria-label="Info"><PhInfo /></Tooltip.Trigger>
 	<Tooltip.Content>More information</Tooltip.Content>
 </Tooltip.Root>
 ```

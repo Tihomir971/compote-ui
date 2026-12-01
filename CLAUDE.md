@@ -118,6 +118,13 @@ When you add a new component or make significant changes to an existing one:
 
 3. **Update the `skills/` tree** — the package-shipped skill lives at `skills/` in this repo (published to npm alongside `dist/`, discoverable via `@tanstack/intent`). Add or update the relevant reference file under `skills/component-usage/references/` (e.g. `layout-and-display.md`, `forms-and-inputs.md`, `overlays-and-floating-ui.md`) — document the component anatomy, props, and a minimal usage example. If the export map in `skills/component-usage/references/component-export-map.md` doesn't list the new component, add it there too. For data-table changes, update `skills/data-table/` instead. Bump `metadata.library_version` in the touched `SKILL.md` file(s) to match the version being published.
 
+4. **Record breaking changes in `CHANGELOG.md`** — any change that makes existing consumer code
+   behave or look different, or stop compiling (a new default style, a removed/renamed prop, a
+   stricter type, a raised peer version), goes under a `### Breaking` heading for the release. Each
+   entry says what changed, shows a before/after snippet, and gives a search command that runs in PowerShell (`git grep -n "..." -- "*.svelte"`, not `rg`)
+   to find the call sites. While on `0.x`, a breaking change bumps the minor version, never only the
+   patch. The consuming app is migrated before or together with the upgrade, not after.
+
 ## Svelte Component Authoring
 
 - Always use the Svelte MCP server when creating or editing `.svelte` files.

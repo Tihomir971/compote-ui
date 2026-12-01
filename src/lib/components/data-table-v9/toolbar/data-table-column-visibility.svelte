@@ -5,7 +5,6 @@
 	import * as ScrollArea from '../../scroll-area';
 	import Checkbox from '../../checkbox/checkbox.svelte';
 	import type { DataTableInstance } from '../data-table-utils';
-	import { button } from '../../button/button.variants';
 	import { PhColumns } from '#lib/icons';
 
 	type Props = {
@@ -47,7 +46,8 @@
 				<Popover.Trigger
 					{...tooltipProps()}
 					aria-label={triggerLabel ? undefined : 'Columns'}
-					class={button({ variant: 'outline', size: triggerLabel ? 'default' : 'icon' })}
+					variant="outline"
+					size={triggerLabel ? 'default' : 'icon'}
 				>
 					{#if triggerLabel}
 						{triggerLabel}

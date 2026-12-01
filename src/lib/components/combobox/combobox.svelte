@@ -37,10 +37,14 @@
 
 	const filters = useFilter({ sensitivity: 'base' });
 	const baseCollection = $derived(createListCollection(items));
+	// While loading, hand Zag an empty collection: the list shows a spinner, so stale items must not
+	// stay highlightable / selectable by keyboard. Zag keeps the selected items in its own map.
 	const collection = $derived(
-		filterText
-			? baseCollection.filter((itemString) => filters().contains(itemString, filterText))
-			: baseCollection
+		loading
+			? createListCollection<T>([])
+			: filterText
+				? baseCollection.filter((itemString) => filters().contains(itemString, filterText))
+				: baseCollection
 	);
 
 	function handleInputChange(details: Combobox.InputValueChangeDetails) {
@@ -119,6 +123,7 @@
 		: undefined}
 	openOnClick
 	{multiple}
+	{loading}
 	invalid={isInvalid}
 	readOnly={isReadOnly}
 	disabled={isDisabled}
@@ -233,7 +238,7 @@
 						</Combobox.Empty>
 					{/if}
 
-					{#each loading ? [] : collection.items as item (item.value)}
+					{#each collection.items as item (item.value)}
 						<Combobox.Item
 							{item}
 							class="relative flex cursor-default items-center rounded-sm py-1.5 pr-8 pl-2 text-sm select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-surface-1 data-[state=checked]:bg-surface-1"

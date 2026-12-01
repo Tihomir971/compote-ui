@@ -6,7 +6,6 @@
 	import { getColumnLabel, type DataTableInstance } from '../data-table-utils';
 	import type { DataTableFeatures } from '../features';
 	import Badge from '../../badge/badge.svelte';
-	import { button } from '../../button/button.variants';
 	import { PhX, PhMagnifyingGlass, PhFunnel } from '#lib/icons';
 	import { ColumnFilterEditing } from '../column-filter-editing.svelte';
 	import ColumnFilterEditor from '../filter-editors/column-filter-editor.svelte';
@@ -93,11 +92,9 @@
 				<Popover.Trigger
 					{...tooltipProps()}
 					aria-label={triggerLabel ? undefined : 'Filters'}
-					class={button({
-						variant: 'outline',
-						size: triggerLabel ? 'default' : 'icon',
-						class: 'relative'
-					})}
+					variant="outline"
+					size={triggerLabel ? 'default' : 'icon'}
+					class="relative"
 				>
 					{#if triggerLabel}
 						{triggerLabel}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, DatePicker, NumberInput, Popover } from '#lib';
+	import { DatePicker, NumberInput, Popover } from '#lib';
 
 	let date = $state<string | null>(null);
 	let amount = $state<number | null>(null);
@@ -9,9 +9,7 @@
 	<section>
 		<h2 class="mb-4 text-lg font-semibold">Basic Popover</h2>
 		<Popover.Root>
-			<Popover.Trigger>
-				<Button>Open Popover</Button>
-			</Popover.Trigger>
+			<Popover.Trigger>Open Popover</Popover.Trigger>
 			<Popover.Content>
 				<Popover.Title>Popover Title</Popover.Title>
 				<Popover.Description class="mt-1 text-sm text-ink-dim">
@@ -25,9 +23,7 @@
 	<section>
 		<h2 class="mb-4 text-lg font-semibold">No Arrow</h2>
 		<Popover.Root>
-			<Popover.Trigger>
-				<Button variant="outline">Open (No Arrow)</Button>
-			</Popover.Trigger>
+			<Popover.Trigger variant="outline">Open (No Arrow)</Popover.Trigger>
 			<Popover.Content showArrow={false}>
 				<Popover.Title>No Arrow Popover</Popover.Title>
 				<Popover.Description class="mt-1 text-sm text-ink-dim">
@@ -41,9 +37,7 @@
 	<section>
 		<h2 class="mb-4 text-lg font-semibold">Custom Positioning</h2>
 		<Popover.Root positioning={{ placement: 'right' }}>
-			<Popover.Trigger>
-				<Button variant="outline">Open Right</Button>
-			</Popover.Trigger>
+			<Popover.Trigger variant="outline">Open Right</Popover.Trigger>
 			<Popover.Content>
 				<Popover.Title>Right-Aligned Popover</Popover.Title>
 				<Popover.Description class="mt-1 text-sm text-ink-dim">
@@ -61,9 +55,7 @@
 			so its blur commit runs during teardown.
 		</p>
 		<Popover.Root>
-			<Popover.Trigger>
-				<Button variant="outline">Open Form</Button>
-			</Popover.Trigger>
+			<Popover.Trigger variant="outline">Open Form</Popover.Trigger>
 			<Popover.Content>
 				<div class="flex flex-col gap-3">
 					<DatePicker label="Date" bind:value={date} />

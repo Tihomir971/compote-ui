@@ -33,7 +33,9 @@
 	<Popover.Trigger
 		class="inline-flex cursor-pointer items-center justify-end rounded-sm text-right font-medium text-ink tabular-nums underline decoration-border decoration-dotted underline-offset-4 outline-none hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 	>
-		{formatPrice(value, sortedPrices[0]?.currency)}
+		{#snippet asChild(props)}
+			<button {...props()}>{formatPrice(value, sortedPrices[0]?.currency)}</button>
+		{/snippet}
 	</Popover.Trigger>
 
 	<Popover.Content class="w-64 p-3" showArrow={false}>

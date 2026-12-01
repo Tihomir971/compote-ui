@@ -111,6 +111,11 @@ Searchable select with optional multi-select and client-side filtering.
 <Combobox items={results} label="User" bind:value={userId} loading={fetching} />
 ```
 
+`loading` shows a spinner instead of the list, and is forwarded to Ark so the list gets
+`aria-busy` and screen readers hear a loading / result-count announcement. While loading, the
+options are withheld from Ark too, so stale results cannot be highlighted or picked by keyboard;
+the current selection is kept.
+
 ## Checkbox / CheckboxGroup
 
 ```svelte
