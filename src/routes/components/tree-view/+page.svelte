@@ -1,6 +1,45 @@
 <script lang="ts">
 	import { TreeView, Menu } from '#lib';
 
+	const packages = [
+		'catalog',
+		'checkout',
+		'inventory',
+		'orders',
+		'payments',
+		'pricing',
+		'reports',
+		'search',
+		'shipping',
+		'users'
+	];
+	const folders = {
+		components: [
+			'List.svelte',
+			'Details.svelte',
+			'Editor.svelte',
+			'Toolbar.svelte',
+			'Filters.svelte'
+		],
+		data: ['client.ts', 'queries.ts', 'schema.ts', 'types.ts', 'validation.ts'],
+		tests: [
+			'client.test.ts',
+			'queries.test.ts',
+			'schema.test.ts',
+			'filters.test.ts',
+			'editor.test.ts'
+		]
+	};
+	const packageFolders = packages.map((name) => ({
+		value: name,
+		label: name,
+		children: Object.entries(folders).map(([folder, files]) => ({
+			value: `${name}/${folder}`,
+			label: folder,
+			children: files.map((file) => ({ value: `${name}/${folder}/${file}`, label: file }))
+		}))
+	}));
+
 	const treeItems = [
 		{
 			value: 1,
@@ -30,7 +69,8 @@
 			]
 		},
 		{ value: 10, label: 'package.json', icon: 'ph:file-js' },
-		{ value: 11, label: 'README.md' }
+		{ value: 11, label: 'README.md' },
+		{ value: 'packages', label: 'packages', children: packageFolders }
 	];
 
 	let treeSelected = $state([treeItems[1].value.toString()]);

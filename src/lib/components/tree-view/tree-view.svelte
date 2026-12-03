@@ -138,11 +138,15 @@
 	<ScrollArea.Root class="flex-1">
 		<ScrollArea.Viewport>
 			<ScrollArea.Content class="p-0">
-				<TreeView.Tree class="flex flex-col text-sm">
-					{#each collection.rootNode.children ?? [] as node, index (node.value)}
-						{@render renderNode(node as T, [index])}
-					{/each}
-				</TreeView.Tree>
+				<!-- Filtering changes index paths. Recreate node contexts with the new collection
+				     so retained branches never resolve old paths against the new tree. -->
+				{#key collection}
+					<TreeView.Tree class="flex flex-col text-sm">
+						{#each collection.rootNode.children ?? [] as node, index (node.value)}
+							{@render renderNode(node as T, [index])}
+						{/each}
+					</TreeView.Tree>
+				{/key}
 			</ScrollArea.Content>
 		</ScrollArea.Viewport>
 		<ScrollArea.Scrollbar orientation="vertical">
