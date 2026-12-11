@@ -46,9 +46,9 @@
 						<Button onclick={() => (dialogOpen = true)}>Open Dialog</Button>
 						<Dialog.Root bind:open={dialogOpen}>
 							<Dialog.Title>Select a Fruit</Dialog.Title>
-							<Dialog.Description
-								>Choose your favourite fruit from the list below.</Dialog.Description
-							>
+							<Dialog.Description>
+								Choose your favourite fruit from the list below.
+							</Dialog.Description>
 							<Select
 								items={fruits}
 								label="Fruit"

@@ -478,9 +478,10 @@
 		{/if}
 		{#if lastDoubleClicked}
 			<p class="text-sm text-ink-dim">
-				Last double-clicked: <span class="font-medium text-ink"
-					>{lastDoubleClicked.firstName} {lastDoubleClicked.lastName}</span
-				>
+				Last double-clicked: <span class="font-medium text-ink">
+					{lastDoubleClicked.firstName}
+					{lastDoubleClicked.lastName}
+				</span>
 			</p>
 		{/if}
 	</section>

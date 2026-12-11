@@ -176,9 +176,9 @@
 			<Table.Body>
 				{#each specs as spec (spec.label)}
 					<Table.Row>
-						<Table.Head scope="row" class="w-40 bg-transparent text-ink-dim"
-							>{spec.label}</Table.Head
-						>
+						<Table.Head scope="row" class="w-40 bg-transparent text-ink-dim">
+							{spec.label}
+						</Table.Head>
 						<Table.Cell>{spec.value}</Table.Cell>
 					</Table.Row>
 				{/each}
