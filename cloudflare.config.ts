@@ -3,7 +3,7 @@
 export default {
 	worker: {
 		name: 'compote-ui',
-		compatibilityDate: '2025-05-26',
+		compatibilityDate: '2026-12-10',
 		compatibilityFlags: ['nodejs_als'],
 		env: {
 			ASSETS: { type: 'assets' }
