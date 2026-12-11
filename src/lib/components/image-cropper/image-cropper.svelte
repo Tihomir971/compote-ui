@@ -26,11 +26,8 @@
 		imageSize = $bindable(),
 		busy = $bindable(false),
 		disabled = false,
-		// eslint-disable-next-line no-useless-assignment
 		getCroppedImage = $bindable(),
-		// eslint-disable-next-line no-useless-assignment
 		getCropData = $bindable(),
-		// eslint-disable-next-line no-useless-assignment
 		getProcessedImage = $bindable(),
 		...cropperProps
 	}: ImageCropperProps = $props();
@@ -129,11 +126,8 @@
 		}
 	}));
 
-	// eslint-disable-next-line no-useless-assignment
 	getCroppedImage = (options) => imageCropper().getCroppedImage(options);
-	// eslint-disable-next-line no-useless-assignment
 	getCropData = () => imageCropper().getCropData();
-	// eslint-disable-next-line no-useless-assignment
 	getProcessedImage = (opts?: ProcessImageOptions) =>
 		cropImage(src, imageCropper().getCropData(), opts);
 
