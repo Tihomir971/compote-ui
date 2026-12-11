@@ -25,6 +25,7 @@ Browser-only APIs:
 - `fileToDataUrl`
 - `cropImage`
 - `processImage`
+- `rotateImage`
 
 Do not call these in SvelteKit server modules or `load` functions.
 

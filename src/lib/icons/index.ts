@@ -31,3 +31,7 @@ export { default as PhUploadSimple } from './PhUploadSimple.svelte';
 export { default as PhUser } from './PhUser.svelte';
 export { default as PhVideoCamera } from './PhVideoCamera.svelte';
 export { default as PhX } from './PhX.svelte';
+export { default as PhCrop } from './PhCrop.svelte';
+export { default as PhArrowUUpLeft } from './PhArrowUUpLeft.svelte';
+export { default as PhFrameCorners } from './PhFrameCorners.svelte';
+export { default as PhWarning } from './PhWarning.svelte';

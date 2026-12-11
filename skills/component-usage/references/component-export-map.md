@@ -57,6 +57,8 @@ Utility exports:
 - `fileToDataUrl`
 - `cropImage`
 - `processImage`
+- `rotateImage`
+- `fitWithin` (pure: output size after `maxWidth`/`maxHeight` scaling)
 - `createListCollection`
 - `createTreeCollection`
 - `toDateValue`, `dateValueToString`, `dateValueToDate`

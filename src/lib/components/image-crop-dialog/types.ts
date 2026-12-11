@@ -5,7 +5,7 @@ export interface ImageCropDialogProps {
 	open: boolean;
 	/** Source image (data URL, blob URL, or regular URL) */
 	imageSrc: string;
-	/** Called with the processed Blob on crop or skip */
+	/** Called with the processed Blob (after any Trim/Crop edits) on Save */
 	onConfirm: (blob: Blob) => void;
 	/** Called when the user cancels (Cancel button or clicking outside/Escape) */
 	onCancel: () => void;
@@ -15,12 +15,8 @@ export interface ImageCropDialogProps {
 	description?: string;
 	/** Default aspect ratio for the cropper (undefined = free) */
 	aspectRatio?: number;
-	/** Processing options applied to both crop and skip paths */
+	/** Resize/format options applied once on Save */
 	processOptions?: ProcessImageOptions;
-	/** Whether to show the "Skip Crop" button (default: true) */
-	showSkipCrop?: boolean;
-	/** Label for the confirm button */
+	/** Label for the Save button (default: 'Save') */
 	confirmLabel?: string;
-	/** Label for the skip button */
-	skipLabel?: string;
 }

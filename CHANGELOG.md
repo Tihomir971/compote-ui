@@ -3,6 +3,63 @@
 Breaking changes are listed first in each release, with how to migrate. While the package is on
 `0.x`, a breaking change bumps the minor version (`0.89` → `0.90.0`), never only the patch.
 
+## 0.92.0
+
+### Breaking
+
+- **`ImageCropDialog` has a single Save button; Rotate, Trim and Crop are edits inside the
+  cropper.** `ImageCropper` is reorganised into an image bar (size, Rotate left/right, Trim edges,
+  Undo) and a selection bar under the preview (aspect ratios, selection size, **Crop to
+  selection**). Every edit replaces the preview in place, losslessly, and can be undone. Trim now
+  removes white/transparent edges from the **whole** image (it no longer uses the selection).
+  The Rotate buttons now rotate the pixels instead of changing Ark's preview-only `rotation`
+  (which `getProcessedImage` never applied), so a bound `rotation` no longer changes when they
+  are pressed. The dialog's **Save** returns the current image, resized and encoded with
+  `processOptions`, and the footer shows the resulting size and format. The "Skip Crop" /
+  "Crop & Save" buttons are gone, so `showSkipCrop` and `skipLabel` are removed, `confirmLabel`
+  defaults to `'Save'`, and the default title/description changed. Saving without pressing Crop
+  now returns the whole image, not the selected region.
+
+  ```svelte
+  <!-- before -->
+  <ImageCropDialog {imageSrc} showSkipCrop={false} confirmLabel="Crop & Save" skipLabel="Skip" />
+  <!-- after -->
+  <ImageCropDialog {imageSrc} confirmLabel="Save" />
+  ```
+
+  Find the call sites to update:
+
+  ```powershell
+  git grep -n -E "showSkipCrop|skipLabel|ImageCropDialog|ImageCropper" -- "*.svelte"
+  ```
+
+### Added
+
+- `ImageCropper`: bindable `imageSize` (natural size of the current image), an Undo stack, a
+  "Zoomed N%" badge with Reset while the preview is zoomed, bindable read-only `busy` (an edit is
+  running or a new image is loading) and `disabled` to lock the edit buttons.
+- `rotateImage(src, 'cw' | 'ccw', opts?)` and `fitWithin(width, height, maxWidth?, maxHeight?)`
+  utilities.
+
+### Fixed
+
+- `ImageCropDialog` saved from the original image after an edit, so a crop selection taken on the
+  edited image was applied to the wrong pixels.
+- The cropper's selection is re-centred when the image changes shape (after an edit or a new
+  `src`), instead of keeping a selection sized for the previous image. Edits stay locked until
+  the displayed image has loaded and the selection has been reset; results of an edit that
+  finishes after the image was replaced or the cropper was disabled are dropped.
+- A failed image load shows "The image could not be loaded" with **Retry** instead of leaving
+  the cropper locked.
+- `ImageCropper` no longer crashes server rendering (`document is not defined` from Ark's
+  `getCropData()`).
+- `ImageCropDialog`: dismissing the dialog (Escape, click outside) or replacing `imageSrc` while
+  Save is still processing no longer calls `onConfirm` with the stale result afterwards.
+- `ImageCropDialog`: Save waits for a running edit; Cancel followed by reopening the same image
+  starts from the original instead of the cancelled edit. Edited images (object URLs the cropper
+  created) are released when the dialog closes or unmounts; URLs passed in by the caller are
+  never revoked.
+
 ## 0.90.0
 
 ### Breaking

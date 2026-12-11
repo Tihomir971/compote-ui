@@ -49,7 +49,26 @@ revoked automatically. Delete has **no built-in confirmation** — wrap `onDelet
 
 ## ImageCropDialog
 
-Use `ImageCropDialog` for the complete upload/crop flow.
+Use `ImageCropDialog` for the complete upload/edit flow. Inside, `ImageCropper` stacks, above the
+preview:
+
+- **Header**: current image size (plus the original size once edited) and **Undo**, which steps
+  back through every rotate, trim and crop.
+- **Toolbar panel** with two aligned rows:
+  - **Image**: **Rotate left/right** and **Trim edges** (removes white/transparent edges of the
+    whole image).
+  - **Selection**: aspect-ratio presets, the selection size and **Crop to selection** (disabled
+    while the selection covers the whole image).
+
+When the preview is zoomed (wheel/pinch), a "Zoomed N%" badge with **Reset** appears on the image;
+the selection size is always in natural pixels, so it already reflects the zoom.
+
+Every edit replaces the preview losslessly at full size and can be undone step by step. The dialog
+footer shows the size and format **Save** will produce; Save calls `onConfirm` with the current
+image, resized and encoded once with `processOptions`. Saving without Crop returns the whole image.
+
+Props: `open` (bindable), `imageSrc`, `onConfirm(blob)`, `onCancel()`, `title?`, `description?`,
+`aspectRatio?` (initial selection ratio), `processOptions?`, `confirmLabel?` (default `'Save'`).
 
 ```svelte
 <script lang="ts">
@@ -89,8 +108,11 @@ Use `ImageCropDialog` for the complete upload/crop flow.
 Image utilities are browser-only:
 
 ```ts
-import { fileToDataUrl, processImage, cropImage } from 'compote-ui';
+import { fileToDataUrl, processImage, cropImage, rotateImage } from 'compote-ui';
 ```
+
+`fitWithin(width, height, maxWidth?, maxHeight?)` is pure and returns the size an image will have
+after the same max-size scaling (default 1000 × 1000) — use it to preview output dimensions.
 
 `ProcessImageOptions`:
 
@@ -105,7 +127,11 @@ type ProcessImageOptions = {
 };
 ```
 
-Prefer `getProcessedImage` over Ark UI display-resolution crop output:
+Standalone `ImageCropper`: Rotate/Trim/Crop/Undo edit its bindable `src` in place (object URLs);
+`bind:imageSize` gives the current natural size. The `rotation` prop is Ark's preview rotation and
+is not applied by `getProcessedImage` / `cropImage` — use the Rotate buttons or `rotateImage`.
+Prefer `getProcessedImage` (crops the current image to the selection) over Ark UI
+display-resolution crop output:
 
 ```svelte
 <script lang="ts">

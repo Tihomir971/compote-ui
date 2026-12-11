@@ -119,17 +119,24 @@ function applyTrim(sourceCanvas: HTMLCanvasElement, threshold: number): HTMLCanv
 	return trimmed;
 }
 
+/** Size of a `width` × `height` image after scaling it down to fit within the max bounds */
+export function fitWithin(
+	width: number,
+	height: number,
+	maxWidth = defaults.maxWidth,
+	maxHeight = defaults.maxHeight
+): { width: number; height: number } {
+	if (width <= maxWidth && height <= maxHeight) return { width, height };
+	const ratio = Math.min(maxWidth / width, maxHeight / height);
+	return { width: Math.round(width * ratio), height: Math.round(height * ratio) };
+}
+
 function scaleCanvas(
 	src: HTMLCanvasElement,
 	maxWidth: number,
 	maxHeight: number
 ): HTMLCanvasElement {
-	let { width, height } = src;
-	if (width > maxWidth || height > maxHeight) {
-		const ratio = Math.min(maxWidth / width, maxHeight / height);
-		width = Math.round(width * ratio);
-		height = Math.round(height * ratio);
-	}
+	const { width, height } = fitWithin(src.width, src.height, maxWidth, maxHeight);
 	if (width === src.width && height === src.height) return src;
 	const scaled = document.createElement('canvas');
 	scaled.width = width;
@@ -181,6 +188,27 @@ export async function cropImage(
 	if (trim) canvas = applyTrim(canvas, trimThreshold);
 	canvas = scaleCanvas(canvas, maxWidth, maxHeight);
 
+	return canvasToBlob(canvas, format, quality);
+}
+
+/** Rotate an image by a quarter turn (clockwise or counter-clockwise), then resize and convert */
+export async function rotateImage(
+	src: string,
+	direction: 'cw' | 'ccw',
+	opts?: ProcessImageOptions
+): Promise<Blob> {
+	const { maxWidth, maxHeight, quality, format } = { ...defaults, ...opts };
+	const img = await loadImage(src);
+
+	let canvas = document.createElement('canvas');
+	canvas.width = img.naturalHeight;
+	canvas.height = img.naturalWidth;
+	const ctx = canvas.getContext('2d')!;
+	ctx.translate(canvas.width / 2, canvas.height / 2);
+	ctx.rotate(((direction === 'cw' ? 1 : -1) * Math.PI) / 2);
+	ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+
+	canvas = scaleCanvas(canvas, maxWidth, maxHeight);
 	return canvasToBlob(canvas, format, quality);
 }
 

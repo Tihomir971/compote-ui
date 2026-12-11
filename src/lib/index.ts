@@ -18,7 +18,14 @@ export * as HoverCard from './components/hover-card';
 
 export * as ScrollArea from './components/scroll-area';
 
-export { loadImage, fileToDataUrl, cropImage, processImage } from './utils/image-processing';
+export {
+	loadImage,
+	fileToDataUrl,
+	cropImage,
+	processImage,
+	rotateImage,
+	fitWithin
+} from './utils/image-processing';
 export type { ProcessImageOptions, CropRegion } from './utils/image-processing';
 
 export { downloadBlob } from './utils/download';
