@@ -9,7 +9,7 @@ description: >
 metadata:
   type: composition
   library: compote-ui
-  library_version: '0.84.0'
+  library_version: '0.92.0'
 requires:
   - component-usage
   - theming

@@ -59,7 +59,7 @@ CSV holds the formatted text (`1,234.56 RSD`), so a spreadsheet can't sum it.
 ## Excel (.xlsx)
 
 `xlsxExporter` lives in its own subpath and needs the optional peer `write-excel-file`
-(about 19 KB gzip, loaded only when an export runs, so importing the subpath is SSR-safe):
+4.1.13 or newer (about 19 KB gzip, loaded only when an export runs, so importing the subpath is SSR-safe):
 
 ```sh
 bun add write-excel-file

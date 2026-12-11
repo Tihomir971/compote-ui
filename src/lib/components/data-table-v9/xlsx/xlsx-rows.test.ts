@@ -9,6 +9,16 @@ import {
 
 type Rows = Record<string, unknown>[];
 
+/** Excel's built-in number formats (ECMA-376 §18.8.30) that need no `<numFmt>` entry. */
+const BUILT_IN_NUMBER_FORMATS: Record<string, string> = {
+	'1': '0',
+	'2': '0.00',
+	'3': '#,##0',
+	'4': '#,##0.00',
+	'9': '0%',
+	'10': '0.00%'
+};
+
 /** Writes a real .xlsx and returns its XML parts, with helpers to read one cell back. */
 async function writeXlsx(
 	rows: Rows,
@@ -41,10 +51,11 @@ async function writeXlsx(
 		const value = /<v>([^<]*)<\/v>/.exec(xml)?.[1];
 		const xf = xfs[Number(/ s="(\d+)"/.exec(xml)?.[1] ?? 0)] ?? '';
 		const numFmtId = /numFmtId="(\d+)"/.exec(xf)?.[1];
+		// write-excel-file uses Excel's built-in ids for common formats instead of declaring them.
 		const formatCode = numFmtId
-			? new RegExp(`<numFmt numFmtId="${numFmtId}" formatCode="([^"]*)"`)
+			? (new RegExp(`<numFmt numFmtId="${numFmtId}" formatCode="([^"]*)"`)
 					.exec(styles)?.[1]
-					?.replaceAll('&quot;', '"')
+					?.replaceAll('&quot;', '"') ?? BUILT_IN_NUMBER_FORMATS[numFmtId])
 			: undefined;
 		const fontId = Number(/fontId="(\d+)"/.exec(xf)?.[1] ?? 0);
 		return {

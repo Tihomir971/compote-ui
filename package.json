@@ -63,7 +63,7 @@
 	"peerDependencies": {
 		"@tanstack/svelte-table": ">=9.1.0 <10",
 		"svelte": "^5.29.0",
-		"write-excel-file": "^4.1.0"
+		"write-excel-file": "^4.1.13"
 	},
 	"peerDependenciesMeta": {
 		"@tanstack/svelte-table": {

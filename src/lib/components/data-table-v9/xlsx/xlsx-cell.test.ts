@@ -151,7 +151,7 @@ describe('toXlsxCell dates', () => {
 		const col = column({ type: 'time', formatOptions: { timeZone: 'Europe/Belgrade' } });
 		const result = toXlsxCell(col, cell('2024-03-15T08:30:00Z'));
 		expect(result).toMatchObject({ type: Date, format: 'hh:mm' });
-		expect((result as { value: Date }).value.toISOString()).toBe('1899-12-30T09:30:00.000Z');
+		expect((result as { value: Date }).value.toISOString()).toBe('1899-12-31T09:30:00.000Z');
 	});
 
 	it('writes a date-only value as that day', () => {
@@ -188,6 +188,6 @@ describe('toXlsxDate', () => {
 		const zoned = parseAbsolute('2024-07-01T22:15:30.250Z', 'America/New_York');
 		expect(toXlsxDate(zoned).toISOString()).toBe('2024-07-01T18:15:30.250Z');
 		expect(toXlsxDate(zoned, 'date').toISOString()).toBe('2024-07-01T00:00:00.000Z');
-		expect(toXlsxDate(zoned, 'time').toISOString()).toBe('1899-12-30T18:15:30.250Z');
+		expect(toXlsxDate(zoned, 'time').toISOString()).toBe('1899-12-31T18:15:30.250Z');
 	});
 });

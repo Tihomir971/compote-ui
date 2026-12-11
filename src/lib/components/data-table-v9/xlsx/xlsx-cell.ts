@@ -87,14 +87,15 @@ export type XlsxDatePart = 'date' | 'time' | 'date-time';
  * The date as Excel should show it. Excel dates have no zone, and `write-excel-file` reads a
  * `Date` in UTC, so the wall clock of the zone the table shows is written as UTC. A `date`
  * column drops the time (midnight); a `time` column keeps only the time of day, on Excel's day
- * zero (1899-12-30), so times sort and compare by time alone.
+ * zero, so times sort and compare by time alone. `write-excel-file` (4.1.13+) counts
+ * 1900-01-01 as serial 1, so its day zero (serial 0) is 1899-12-31.
  */
 export function toXlsxDate(date: ZonedOrCalendarDate, part: XlsxDatePart = 'date-time'): Date {
 	const gregorian = toCalendar(date, new GregorianCalendar());
 	const year = gregorian.era === 'BC' ? 1 - gregorian.year : gregorian.year;
 	const result = new Date(0);
 	// Not Date.UTC: it reads years 0–99 as 1900–1999.
-	if (part === 'time') result.setUTCFullYear(1899, 11, 30);
+	if (part === 'time') result.setUTCFullYear(1899, 11, 31);
 	else result.setUTCFullYear(year, gregorian.month - 1, gregorian.day);
 	if (part !== 'date' && 'hour' in gregorian) {
 		result.setUTCHours(gregorian.hour, gregorian.minute, gregorian.second, gregorian.millisecond);

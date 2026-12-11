@@ -7,6 +7,26 @@ Breaking changes are listed first in each release, with how to migrate. While th
 
 ### Breaking
 
+- **The optional peer `write-excel-file` now needs `^4.1.13` (was `^4.1.0`).** 4.1.13 moved its
+  serial-date day zero from 1899-12-30 to 1899-12-31, and `xlsxExporter` /
+  `exportRowsToXlsxBlob` now write time-only cells for that. With an older version a `time`
+  column was written a day late (09:30 as `1.3958` instead of `0.3958`), so it showed the right
+  time but calculated and compared wrong. Apps that use `compote-ui/data-table/xlsx` must update
+  the package.
+
+  ```jsonc
+  // before
+  "write-excel-file": "^4.1.1"
+  // after
+  "write-excel-file": "^4.1.13"
+  ```
+
+  Find out whether the app depends on it:
+
+  ```powershell
+  git grep -n "write-excel-file" -- "package.json" "*.svelte" "*.ts"
+  ```
+
 - **`ImageCropDialog` has a single Save button; Rotate, Trim and Crop are edits inside the
   cropper.** `ImageCropper` is reorganised into an image bar (size, Rotate left/right, Trim edges,
   Undo) and a selection bar under the preview (aspect ratios, selection size, **Crop to
