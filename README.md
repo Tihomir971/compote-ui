@@ -60,6 +60,9 @@ Compote UI requires Svelte 5 or later:
 
 ## Components
 
+See [declarative tabs and async boundaries](skills/component-usage/references/layout-and-display.md#tabs)
+for typed panel props, custom snippets, lazy mounting, server rendering and retry behavior.
+
 Compote UI includes all Ark UI components plus additional components:
 
 ### From Ark UI

@@ -5,6 +5,7 @@ export type NavItem = {
 
 export const navItems: NavItem[] = [
 	{ label: 'App Shell', slug: 'app-shell' },
+	{ label: 'Async Boundary', slug: 'async-boundary' },
 	{ label: 'Avatar', slug: 'avatar' },
 	{ label: 'Badge', slug: 'badge' },
 	{ label: 'Button', slug: 'button' },
@@ -43,6 +44,7 @@ export const navItems: NavItem[] = [
 	{ label: 'Splitter', slug: 'splitter' },
 	{ label: 'Switch', slug: 'switch' },
 	{ label: 'Table', slug: 'table' },
+	{ label: 'Tabs', slug: 'tabs' },
 	{ label: 'Tags Input', slug: 'tags-input' },
 	{ label: 'Toast', slug: 'toast' },
 	{ label: 'Toggle', slug: 'toggle' },

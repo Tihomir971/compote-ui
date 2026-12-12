@@ -187,6 +187,92 @@ text nodes — wrap in a `<span>` to style the surrounding text.
 
 `Tabs.Indicator` must be inside `Tabs.List`, after the triggers.
 
+### Declarative panels
+
+```svelte
+<script lang="ts">
+	import { Tabs, defineTab } from 'compote-ui';
+	import Attributes from './Attributes.svelte';
+	import Sales from './Sales.svelte';
+
+	let { variantId, sku }: { variantId: number; sku: string } = $props();
+	const items = $derived([
+		defineTab({
+			value: 'attributes',
+			label: 'Attributes',
+			component: Attributes,
+			props: { variantId }
+		}),
+		defineTab({ value: 'sales', label: 'Sales', component: Sales, props: { sku } })
+	]);
+</script>
+
+<Tabs.Root defaultValue="sales" lazyMount>
+	<Tabs.Items {items} listClass="flex-wrap" boundary />
+</Tabs.Root>
+```
+
+`defineTab` returns its argument unchanged. It infers the component's props and requires
+`props` whenever the panel has required inputs. For a single object you can also use
+`satisfies TabDef<typeof Sales>`. For a collection use `TabDef<typeof Sales | typeof Attributes>[]`
+or let TypeScript infer the array. Each item needs a unique stable string `value`, string
+`label` and Svelte component. Set `disabled: true` to disable its trigger.
+
+`Tabs.Items` accepts a readonly array and generates the list, triggers, indicator and panels.
+Keep `bind:value` (initialized to a valid value), `defaultValue`, orientation, `lazyMount` and
+`unmountOnExit` on the root. When removing the active item, update the bound selection too.
+Use `$derived` for changing inputs. Stable values preserve mounted panels across list updates.
+
+- `listClass` merges with list styles. `triggerClass` and `contentClass` replace their respective defaults, just like the manual components.
+- `trigger(item)` replaces the label inside the existing trigger. Keep an accessible name.
+- `content(item, renderPanel)` replaces the panel body. Call `{@render renderPanel()}` to include the component.
+- `boundary` defaults to false. Pass true or an object with any of the fallback options below. Each mounted panel gets an independent boundary around its entire body, including custom content.
+
+For SSR, enabling `boundary` also requires [async mode in the consuming app](#asyncboundary).
+
+```svelte
+<Tabs.Root defaultValue="sales" lazyMount unmountOnExit>
+	<Tabs.Items {items} boundary={{ loadingMessage: 'Fetching data...' }}>
+		{#snippet trigger(item)}<strong>{item.label}</strong>{/snippet}
+		{#snippet content(item, renderPanel)}
+			<h3>{item.label}</h3>
+			{@render renderPanel()}
+		{/snippet}
+	</Tabs.Items>
+</Tabs.Root>
+```
+
+## AsyncBoundary
+
+```svelte
+<script lang="ts">
+	import { AsyncBoundary } from 'compote-ui';
+	import Report from './Report.svelte';
+</script>
+
+<AsyncBoundary loadingMessage="Loading report..." errorMessage="Report unavailable">
+	<Report />
+</AsyncBoundary>
+```
+
+`children` is the protected snippet. The default loading and failure views use
+`loadingMessage` ("Loading...") and `errorMessage` ("Failed to load content").
+`class` styles the fallback containers. Supply `loading()` or `failed(error, reset)`
+to replace either view. The latter receives an unknown error and a function that recreates
+the subtree, also used by the default Retry button.
+
+Use Svelte 5.36+ for pending boundary support. **For SSR, set
+`compilerOptions.experimental.async` to `true` in the consuming Svelte 5 app**
+when using `AsyncBoundary` or `Tabs.Items` with `boundary` enabled. This applies even
+when the children are synchronous and contain no `await` expressions.
+
+The server renders the loading view. Without async mode, the client can try to hydrate
+the children against that markup and report a hydration mismatch. The playground setting
+only applies to the playground. Omit the boundary to render synchronous panel content on the server.
+
+Loading covers initial async rendering. Event handlers and independent promises
+must handle their own errors.
+
 ## Splitter
 
 Splitter fills its container:

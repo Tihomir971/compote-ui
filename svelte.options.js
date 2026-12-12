@@ -4,6 +4,8 @@ import { relative, sep } from 'node:path';
 /** Shared by `vite.config.ts` (via `sveltekit(...)`) and `eslint.config.js`. */
 export const svelteOptions = {
 	compilerOptions: {
+		// Allow the playground to demonstrate pending boundaries with await expressions.
+		experimental: { async: true },
 		// defaults to rune mode for the project, execept for `node_modules`. Can be removed in svelte 6.
 		runes: (/** @type {{ filename: string }} */ { filename }) => {
 			const relativePath = relative(import.meta.dirname, filename);

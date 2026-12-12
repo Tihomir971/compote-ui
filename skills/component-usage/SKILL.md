@@ -8,7 +8,7 @@ description: >
 metadata:
   type: core
   library: compote-ui
-  library_version: '0.92.0'
+  library_version: '0.92.1'
 sources:
   - src/lib/index.ts
   - src/lib/utils/collections.ts
@@ -20,6 +20,8 @@ sources:
   - src/lib/components/image-cropper/image-cropper.svelte
   - src/lib/utils/image-processing.ts
   - src/lib/components/app-shell
+  - src/lib/components/tabs
+  - src/lib/components/async-boundary.svelte
   - src/lib/components/nav-rail
   - src/lib/components/badge/badge.svelte
   - src/lib/components/table

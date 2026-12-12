@@ -3,6 +3,8 @@
 Root exports:
 
 - `Avatar`
+- `AsyncBoundary`, `type AsyncBoundaryProps`
+- `defineTab`, `type TabDef`
 - `Badge`
 - `Button`, `LinkButton`
 - `Checkbox`, `CheckboxGroup`
@@ -46,7 +48,7 @@ Namespace exports:
 - `NavRail`
 - `Popover`
 - `Table`
-- `Tabs`
+- `Tabs` (Root, Items, List, Trigger, Indicator, Content)
 - `Toast`
 - `ToggleGroup`
 - `Tooltip`

@@ -119,6 +119,11 @@ export { default as Switch } from './components/switch/switch.svelte';
 export * as Table from './components/table';
 
 export * as Tabs from './components/tabs';
+export { defineTab, type TabDef } from './components/tabs/types';
+export {
+	default as AsyncBoundary,
+	type AsyncBoundaryProps
+} from './components/async-boundary.svelte';
 
 export { default as TagsInput } from './components/tags-input/tags-input.svelte';
 export type { TagsInputProps } from './components/tags-input/types';
