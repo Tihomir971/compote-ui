@@ -8,7 +8,7 @@ description: >
 metadata:
   type: core
   library: compote-ui
-  library_version: '0.92.1'
+  library_version: '0.93.0'
 sources:
   - src/lib/index.ts
   - src/lib/utils/collections.ts
