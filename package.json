@@ -111,7 +111,7 @@
 		"tanstack-intent"
 	],
 	"dependencies": {
-		"@ark-ui/svelte": "^5.25.4",
+		"@ark-ui/svelte": "5.25.2",
 		"@fontsource-variable/nunito-sans": "^5.3.1",
 		"@internationalized/date": "^3.12.4",
 		"@tanstack/svelte-virtual": "^3.13.60",
