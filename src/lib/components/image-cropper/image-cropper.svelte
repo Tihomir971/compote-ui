@@ -44,6 +44,8 @@
 
 	let naturalSize = $state<Size>();
 	let editing = $state(false);
+	// Free uses undefined for its ratio, so activation is separate from aspectRatio.
+	let selectionActive = $state(false);
 	let imageEl = $state<HTMLImageElement | null>(null);
 	// The src whose <img> has loaded and whose selection has been reset (or that failed to load).
 	// Edits stay locked until it matches the current src, so Crop never uses the coordinates of
@@ -63,6 +65,7 @@
 	$effect.pre(() => {
 		void src;
 		loadGeneration++;
+		selectionActive = false;
 		loadedSrc = undefined;
 		failedSrc = undefined;
 	});
@@ -129,10 +132,12 @@
 	getCroppedImage = (options) => imageCropper().getCroppedImage(options);
 	getCropData = () => imageCropper().getCropData();
 	getProcessedImage = (opts?: ProcessImageOptions) =>
-		cropImage(src, imageCropper().getCropData(), opts);
+		selectionActive ? cropImage(src, imageCropper().getCropData(), opts) : processImage(src, opts);
 
 	// getCropData() measures the DOM, so it only runs in the browser once the image is ready.
-	const cropData = $derived(loadedSrc ? imageCropper().getCropData() : undefined);
+	const cropData = $derived(
+		selectionActive && loadedSrc ? imageCropper().getCropData() : undefined
+	);
 	const imageRatio = $derived(naturalSize ? naturalSize.width / naturalSize.height : 1);
 	const baseZoom = $derived(cropperProps.defaultZoom ?? 1);
 	const zoom = $derived(imageCropper().zoom);
@@ -146,7 +151,9 @@
 				cropData.height >= naturalSize.height)
 	);
 	const ratioValue = $derived(
-		ASPECT_RATIO_OPTIONS.filter((o) => o.value === aspectRatio).map((o) => o.label)
+		selectionActive
+			? ASPECT_RATIO_OPTIONS.filter((o) => o.value === aspectRatio).map((o) => o.label)
+			: []
 	);
 
 	// Intermediate edits stay lossless and full-size; resizing/encoding happens once on save.
@@ -191,7 +198,10 @@
 	// that is dropped even if the cropper is enabled again on the same src by the time it ends.
 	let editSession = 0;
 	$effect.pre(() => {
-		if (disabled) editSession++;
+		if (disabled) {
+			editSession++;
+			selectionActive = false;
+		}
 	});
 
 	async function applyEdit(edit: () => Promise<Blob>) {
@@ -315,11 +325,14 @@
 				</span>
 				<ToggleGroup.Root
 					size="sm"
-					deselectable={false}
+					deselectable
+					disabled={locked}
 					value={ratioValue}
 					onValueChange={(details) => {
 						const option = ASPECT_RATIO_OPTIONS.find((o) => o.label === details.value[0]);
+						selectionActive = !!option;
 						if (option) aspectRatio = option.value;
+						else imageCropper().reset();
 					}}
 				>
 					{#each ASPECT_RATIO_OPTIONS as option (option.label)}
@@ -378,7 +391,10 @@
 		</div>
 		<ImageCropper.RootProvider value={imageCropper}>
 			<ImageCropper.Viewport
-				class="relative mx-auto overflow-hidden bg-surface-2"
+				class={[
+					'relative mx-auto overflow-hidden bg-surface-2',
+					!selectionActive && 'pointer-events-none'
+				]}
 				style="aspect-ratio: {imageRatio}; width: min(100%, calc(60vh * {imageRatio}))"
 			>
 				<ImageCropper.Image
@@ -391,6 +407,7 @@
 					class="pointer-events-none absolute inset-0 h-full w-full object-contain select-none"
 				/>
 				<ImageCropper.Selection
+					hidden={!selectionActive}
 					class="cursor-move border-2 border-dashed border-white/80 [box-shadow:0_0_0_1px_rgb(0_0_0/0.45),inset_0_0_0_1px_rgb(0_0_0/0.45),0_0_0_9999px_rgb(0_0_0/0.5)] outline-none focus-visible:border-primary data-dragging:cursor-grabbing data-dragging:border-white"
 				>
 					{#each ImageCropper.handles as position (position)}

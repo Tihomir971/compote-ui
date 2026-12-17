@@ -3,6 +3,23 @@
 Breaking changes are listed first in each release, with how to migrate. While the package is on
 `0.x`, a breaking change bumps the minor version (`0.89` → `0.90.0`), never only the patch.
 
+## Unreleased
+
+### Breaking
+
+- **ImageCropper, ImageCropDialog and ImageUpload start without a crop selection.**
+  Even with a preset ratio, choose Free or a ratio to activate the frame.
+  `getProcessedImage` processes the whole image until then.
+
+  ```svelte
+  <!-- Before, the square frame appeared immediately. -->
+  <ImageCropper {src} aspectRatio={1} />
+  <!-- Now, choose 1:1 in the toolbar to show the square frame. -->
+  <ImageCropper {src} />
+  ```
+
+  Find usages with `git grep -n -E "ImageCropper|ImageCropDialog|ImageUpload" -- "*.svelte"`.
+
 ## 0.92.0
 
 ### Breaking

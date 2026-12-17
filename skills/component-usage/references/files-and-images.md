@@ -57,8 +57,10 @@ preview:
 - **Toolbar panel** with two aligned rows:
   - **Image**: **Rotate left/right** and **Trim edges** (removes white/transparent edges of the
     whole image).
-  - **Selection**: aspect-ratio presets, the selection size and **Crop to selection** (disabled
-    while the selection covers the whole image).
+  - **Selection** starts off. Choose **Free** or a ratio to show the frame and its size.
+    Choose the active preset again to clear the frame and reset the preview.
+    **Crop to selection** stays disabled until the frame covers less than the full image.
+    Replacing the image (including edits and Undo) clears the selection.
 
 When the preview is zoomed (wheel/pinch), a "Zoomed N%" badge with **Reset** appears on the image;
 the selection size is always in natural pixels, so it already reflects the zoom.
@@ -68,7 +70,7 @@ footer shows the size and format **Save** will produce; Save calls `onConfirm` w
 image, resized and encoded once with `processOptions`. Saving without Crop returns the whole image.
 
 Props: `open` (bindable), `imageSrc`, `onConfirm(blob)`, `onCancel()`, `title?`, `description?`,
-`aspectRatio?` (initial selection ratio), `processOptions?`, `confirmLabel?` (default `'Save'`).
+`aspectRatio?` (does not activate the selection), `processOptions?`, `confirmLabel?` (default `'Save'`).
 
 ```svelte
 <script lang="ts">
@@ -130,7 +132,7 @@ type ProcessImageOptions = {
 Standalone `ImageCropper`: Rotate/Trim/Crop/Undo edit its bindable `src` in place (object URLs);
 `bind:imageSize` gives the current natural size. The `rotation` prop is Ark's preview rotation and
 is not applied by `getProcessedImage` / `cropImage` — use the Rotate buttons or `rotateImage`.
-Prefer `getProcessedImage` (crops the current image to the selection) over Ark UI
+Prefer `getProcessedImage` (processes the whole image until a preset is chosen) over Ark UI
 display-resolution crop output:
 
 ```svelte
