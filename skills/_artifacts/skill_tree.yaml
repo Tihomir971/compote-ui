@@ -22,7 +22,7 @@ skills:
     sources:
       - 'package.json'
       - 'README.md'
-      - 'CLAUDE.md'
+      - 'AGENTS.md'
       - 'AGENTS.md'
       - 'src/lib/index.ts'
       - 'src/routes/layout.css'
@@ -82,7 +82,7 @@ skills:
       - 'src/lib/theme.css'
       - 'src/routes/layout.css'
       - '.prettierrc'
-      - 'CLAUDE.md'
+      - 'AGENTS.md'
       - 'C:/Users/tihom/.claude/skills/compote-ui/skill.md'
     references:
       - 'references/theme-tokens.md'
@@ -136,7 +136,7 @@ skills:
       - 'theming'
     sources:
       - 'package.json'
-      - 'CLAUDE.md'
+      - 'AGENTS.md'
       - '.claude/skills/verify/SKILL.md'
       - 'src/lib/utils/image-processing.ts'
       - 'src/lib/components/data-table-v9/virtual/data-table-virtual-rows.svelte'

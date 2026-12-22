@@ -12,7 +12,7 @@ sources:
   - src/lib/theme.css
   - src/routes/layout.css
   - .prettierrc
-  - CLAUDE.md
+  - AGENTS.md
 ---
 
 # Compote UI — Theming
@@ -104,7 +104,7 @@ Correct:
 
 The theme uses `light-dark()` plus `color-scheme`, so duplicating dark variables fights the model.
 
-Source: `src/lib/theme.css`, `CLAUDE.md`
+Source: `src/lib/theme.css`, `AGENTS.md`
 
 ### MEDIUM Styling colored text as white
 
@@ -122,7 +122,7 @@ Correct:
 
 Text on colored backgrounds should use `text-ink-inverse` so consumers can retheme it.
 
-Source: `CLAUDE.md`, `src/lib/theme.css`
+Source: `AGENTS.md`, `src/lib/theme.css`
 
 ### MEDIUM Using primary for focus rings
 
@@ -140,7 +140,7 @@ Correct:
 
 Focus rings should use `ring-ring` so `--compote-ring` can be customized independently.
 
-Source: `CLAUDE.md`, `src/lib/theme.css`
+Source: `AGENTS.md`, `src/lib/theme.css`
 
 ## References
 

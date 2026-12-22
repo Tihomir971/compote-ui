@@ -63,7 +63,7 @@ skills:
         correct_pattern: |
           @import 'tailwindcss';
           @import 'compote-ui/theme.css';
-        source: 'README.md, CLAUDE.md, src/lib/theme.css, existing compote-ui skill'
+        source: 'README.md, AGENTS.md, src/lib/theme.css, existing compote-ui skill'
         priority: 'CRITICAL'
         status: 'active'
       - mistake: 'Using Svelte legacy props'
@@ -74,7 +74,7 @@ skills:
         correct_pattern: |
           let { open = $bindable(false) } = $props();
           const visible = $derived(open);
-        source: 'CLAUDE.md, svelte.config.js'
+        source: 'AGENTS.md, svelte.config.js'
         priority: 'HIGH'
         status: 'active'
       - mistake: 'Installing data table peers for every app'
@@ -141,7 +141,7 @@ skills:
           <Button size="icon" aria-label="Settings">
             <SettingsIcon class="size-4" />
           </Button>
-        source: 'existing button reference, CLAUDE.md accessibility guidance'
+        source: 'existing button reference, AGENTS.md accessibility guidance'
         priority: 'MEDIUM'
         status: 'active'
 
@@ -175,7 +175,7 @@ skills:
           }
           .dark { color-scheme: dark; }
           .light { color-scheme: light; }
-        source: 'CLAUDE.md, src/lib/theme.css'
+        source: 'AGENTS.md, src/lib/theme.css'
         priority: 'HIGH'
         status: 'active'
       - mistake: 'Styling colored text as white'
@@ -184,7 +184,7 @@ skills:
           <Button class="text-white">Save</Button>
         correct_pattern: |
           <Button class="text-ink-inverse">Save</Button>
-        source: 'CLAUDE.md'
+        source: 'AGENTS.md'
         priority: 'MEDIUM'
         status: 'active'
       - mistake: 'Using primary for focus rings'
@@ -193,7 +193,7 @@ skills:
           class="focus-visible:ring-primary"
         correct_pattern: |
           class="focus-visible:ring-ring"
-        source: 'CLAUDE.md, src/lib/theme.css'
+        source: 'AGENTS.md, src/lib/theme.css'
         priority: 'MEDIUM'
         status: 'active'
 
@@ -525,7 +525,7 @@ skills:
         correct_pattern: |
           bun run check
           bun run lint
-        source: 'repo-local verify skill, CLAUDE.md'
+        source: 'repo-local verify skill, AGENTS.md'
         priority: 'HIGH'
         status: 'active'
       - mistake: 'Assuming charts and editors are included'

@@ -15,7 +15,7 @@ requires:
   - theming
 sources:
   - package.json
-  - CLAUDE.md
+  - AGENTS.md
   - .claude/skills/verify/SKILL.md
   - src/lib/utils/image-processing.ts
   - src/lib/components/data-table-v9/virtual/data-table-virtual-rows.svelte
@@ -124,7 +124,7 @@ bun run lint
 
 The repository expects Svelte type checking and linting after changes.
 
-Source: `.claude/skills/verify/SKILL.md`, `CLAUDE.md`
+Source: `.claude/skills/verify/SKILL.md`, `AGENTS.md`
 
 ### MEDIUM Assuming charts and editors are included
 

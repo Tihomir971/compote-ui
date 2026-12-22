@@ -32,8 +32,8 @@ Compote UI is a Svelte 5 component library built on Ark UI, Tailwind CSS 4, and 
 
 | #   | Mistake                                   | Priority | Source                                                  | Cross-skill?    |
 | --- | ----------------------------------------- | -------- | ------------------------------------------------------- | --------------- |
-| 1   | Missing theme CSS import                  | CRITICAL | README.md, CLAUDE.md, src/lib/theme.css, existing skill | theming         |
-| 2   | Using Svelte legacy props                 | HIGH     | CLAUDE.md, svelte.config.js                             | component-usage |
+| 1   | Missing theme CSS import                  | CRITICAL | README.md, AGENTS.md, src/lib/theme.css, existing skill | theming         |
+| 2   | Using Svelte legacy props                 | HIGH     | AGENTS.md, svelte.config.js                             | component-usage |
 | 3   | Installing data table peers for every app | MEDIUM   | package.json, data-table reference                      | data-table      |
 
 ### component-usage (3 failure modes)
@@ -42,15 +42,15 @@ Compote UI is a Svelte 5 component library built on Ark UI, Tailwind CSS 4, and 
 | --- | ---------------------------------------- | -------- | -------------------------------------------- | ----------------------- |
 | 1   | Importing compound parts as root exports | HIGH     | src/lib/index.ts, references                 | forms, overlays, layout |
 | 2   | Using arbitrary item shapes              | HIGH     | src/lib/utils/collections.ts, form reference | forms-and-inputs        |
-| 3   | Icon-only button without label           | MEDIUM   | button reference, CLAUDE.md                  | production-checklist    |
+| 3   | Icon-only button without label           | MEDIUM   | button reference, AGENTS.md                  | production-checklist    |
 
 ### theming (3 failure modes)
 
 | #   | Mistake                           | Priority | Source                       | Cross-skill?         |
 | --- | --------------------------------- | -------- | ---------------------------- | -------------------- |
-| 1   | Adding duplicate dark media block | HIGH     | CLAUDE.md, src/lib/theme.css | production-checklist |
-| 2   | Styling colored text as white     | MEDIUM   | CLAUDE.md                    | component-usage      |
-| 3   | Using primary for focus rings     | MEDIUM   | CLAUDE.md, src/lib/theme.css | component-usage      |
+| 1   | Adding duplicate dark media block | HIGH     | AGENTS.md, src/lib/theme.css | production-checklist |
+| 2   | Styling colored text as white     | MEDIUM   | AGENTS.md                    | component-usage      |
+| 3   | Using primary for focus rings     | MEDIUM   | AGENTS.md, src/lib/theme.css | component-usage      |
 
 ### forms-and-inputs (4 failure modes)
 
@@ -98,7 +98,7 @@ Compote UI is a Svelte 5 component library built on Ark UI, Tailwind CSS 4, and 
 
 | #   | Mistake                                         | Priority | Source                             | Cross-skill?    |
 | --- | ----------------------------------------------- | -------- | ---------------------------------- | --------------- |
-| 1   | Skipping local verification                     | HIGH     | verify skill, CLAUDE.md            | all             |
+| 1   | Skipping local verification                     | HIGH     | verify skill, AGENTS.md            | all             |
 | 2   | Assuming charts and editors are included        | MEDIUM   | maintainer interview               | component-usage |
 | 3   | Forgetting component-specific peer dependencies | HIGH     | package.json, maintainer interview | data-table      |
 
@@ -178,7 +178,7 @@ Additional maintainer findings:
 ## Docs Read
 
 - AGENTS.md
-- CLAUDE.md
+- AGENTS.md
 - README.md
 - package.json
 - svelte.config.js

@@ -11,7 +11,7 @@ metadata:
 sources:
   - package.json
   - README.md
-  - CLAUDE.md
+  - AGENTS.md
   - AGENTS.md
   - src/lib/index.ts
   - src/routes/layout.css
@@ -146,7 +146,7 @@ Correct:
 
 The project uses Svelte 5 runes mode globally.
 
-Source: `CLAUDE.md`, `svelte.config.js`
+Source: `AGENTS.md`, `svelte.config.js`
 
 ### MEDIUM Installing table peers for every app
 
