@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { Field } from '@ark-ui/svelte/field';
 	import { NumberInput } from '@ark-ui/svelte/number-input';
 	import type { NumberInputProps } from './types';
@@ -87,8 +88,14 @@
 	{/if}
 	<NumberInput.Context>
 		{#snippet render(api)}
+			<!-- Ark passes the formatted value to the input as a live `value`, so Svelte would write
+			     `4,00` over a just-typed `4` until Zag restores it a frame later, and a key pressed in
+			     between lands behind the decimals. Give it the initial text only; Zag writes every
+			     later change to the input itself. -->
+			{@const initialText = untrack(() => api().value)}
 			<NumberInput.Control class="relative isolate" {@attach modifierWheel(api)}>
 				<NumberInput.Input
+					value={initialText}
 					class="h-9 w-full rounded-md border bg-surface-1 px-3 pr-8 text-right text-sm font-medium tabular-nums shadow-sm focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none data-invalid:border-danger data-invalid:focus-visible:ring-danger"
 				/>
 				<div

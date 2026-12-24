@@ -26,4 +26,10 @@ describe('NumberInput value', () => {
 	it('still honours defaultValue when no value is given', () => {
 		expect(shownValue({ defaultValue: '10' })).toBe('10');
 	});
+
+	it('renders the initial value formatted', () => {
+		// The input gets a one-time initial text instead of Ark's live value; it must still be
+		// the formatted one, or the page would show `1` until the first change.
+		expect(shownValue({ value: 1, formatOptions: { minimumFractionDigits: 2 } })).toBe('1.00');
+	});
 });
