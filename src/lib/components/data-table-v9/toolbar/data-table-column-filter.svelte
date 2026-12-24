@@ -116,7 +116,7 @@
 		<Tooltip.Content>Filters</Tooltip.Content>
 	</Tooltip.Root>
 
-	<Popover.Content class="flex w-70 flex-col gap-3 p-3" showArrow={false}>
+	<Popover.Content class="flex w-70 flex-col gap-3 p-3 sm:w-96" showArrow={false}>
 		<div class="mr-1 flex items-center justify-between py-2.5">
 			<Popover.Title class="text-sm font-medium text-ink">Filters</Popover.Title>
 			{#if activeCount > 0}

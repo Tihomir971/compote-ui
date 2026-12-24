@@ -20,6 +20,23 @@ Breaking changes are listed first in each release, with how to migrate. While th
 
   Find usages with `git grep -n -E "ImageCropper|ImageCropDialog|ImageUpload" -- "*.svelte"`.
 
+### Added
+
+- **Data table: number filters can include cells without a value.** When a `number`, `currency` or
+  `percent` column has empty cells, its filter shows an "(empty)" checkbox with their count. Ticked
+  with a range it adds those rows; ticked alone it shows only them. The filter value is then
+  `[min, max, true]`; without the tick it stays `[min, max]`.
+
+### Changed
+
+- **Data table: From and To in number filters sit side by side when there is room**, and stack
+  otherwise. From the `sm` breakpoint up, the Filters popover and the header popup of number
+  columns are wider so both fit.
+
+### Fixed
+
+- **Data table: stacked From and To inputs in number filters now line up on the left.**
+
 ## 0.92.0
 
 ### Breaking

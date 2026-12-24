@@ -3,7 +3,7 @@ import { render } from 'svelte/server';
 import DataTableFixture from '../../../test-fixtures/data-table-fixture.svelte';
 import { createDataTableColumnHelper } from './column-helper';
 
-type Row = { id: string; name: string; age: number; active: boolean };
+type Row = { id: string; name: string; age: number | null; active: boolean };
 
 const col = createDataTableColumnHelper<Row>();
 const columns = col.columns([
@@ -13,12 +13,17 @@ const columns = col.columns([
 ]);
 
 /** SSR the standalone editor of one column, with no `editing` passed in. */
-function renderEditor(columnId: string, columnFilters: { id: string; value: unknown }[] = []) {
+function renderEditor(
+	columnId: string,
+	columnFilters: { id: string; value: unknown }[] = [],
+	age: number | null = 36,
+	tableColumns = columns
+) {
 	const { body } = render(DataTableFixture<Row>, {
 		props: {
 			options: {
-				data: [{ id: '1', name: 'Ada', age: 36, active: true }],
-				columns,
+				data: [{ id: '1', name: 'Ada', age, active: true }],
+				columns: tableColumns,
 				initialState: { columnFilters }
 			},
 			editorColumn: columnId
@@ -45,5 +50,20 @@ describe('ColumnFilterEditor outside the table', () => {
 		expect(inputs(text, 'placeholder="Search..."', ' value="Ad"')).toHaveLength(1);
 		const range = renderEditor('age', [{ id: 'age', value: [30, undefined] }]);
 		expect(inputs(range, 'role="spinbutton"', ' value="30"')).toHaveLength(1);
+	});
+
+	it('offers "(empty)" on a number column only when it has empty cells or is ticked', () => {
+		expect(renderEditor('age')).not.toContain('(empty)');
+		expect(renderEditor('age', [], null)).toContain('(empty)');
+		const ticked = renderEditor('age', [{ id: 'age', value: [undefined, undefined, true] }]);
+		expect(ticked).toContain('(empty)');
+		expect(ticked).toContain('data-state="checked"');
+	});
+
+	it('does not offer "(empty)" when the column has its own filterFn', () => {
+		const custom = col.columns([
+			col.accessor('age', { header: 'Age', type: 'number', filterFn: 'inNumberRange' })
+		]);
+		expect(renderEditor('age', [], null, custom)).not.toContain('(empty)');
 	});
 });

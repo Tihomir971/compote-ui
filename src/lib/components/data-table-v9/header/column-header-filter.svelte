@@ -5,6 +5,7 @@
 	import type { DataTableFeatures } from '../features';
 	import { cn } from 'tailwind-variants';
 	import { getColumnLabel, getColumnMeta, type DataTableInstance } from '../data-table-utils';
+	import { getColumnFilterKind } from '../column-filter-kind';
 	import { ColumnFilterEditing } from '../column-filter-editing.svelte';
 	import ColumnFilterEditor from '../filter-editors/column-filter-editor.svelte';
 
@@ -56,7 +57,11 @@
 		{/snippet}
 	</Popover.Trigger>
 
-	<Popover.Content class="flex w-64 flex-col gap-3 p-3" showArrow={false}>
+	<!-- Number ranges get a wider popup where the screen allows, so From and To fit side by side. -->
+	<Popover.Content
+		class={cn('flex w-64 flex-col gap-3 p-3', getColumnFilterKind(column) === 'range' && 'sm:w-88')}
+		showArrow={false}
+	>
 		<div class="flex min-h-5 items-center justify-between gap-2">
 			<Popover.Title class="truncate text-sm font-medium text-ink">{label}</Popover.Title>
 			{#if isFiltered}

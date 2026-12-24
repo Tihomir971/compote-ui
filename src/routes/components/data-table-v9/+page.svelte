@@ -9,9 +9,9 @@
 	type TypesRow = {
 		label: string;
 		textVal: string;
-		numberVal: number;
+		numberVal: number | null;
 		currencyVal: number;
-		percentVal: number;
+		percentVal: number | null;
 		booleanVal: boolean;
 		selectVal: string;
 		tagsVal: string[];
@@ -56,9 +56,9 @@
 		{
 			label: 'Row C',
 			textVal: '',
-			numberVal: 0,
+			numberVal: null,
 			currencyVal: 0,
-			percentVal: 0,
+			percentVal: null,
 			booleanVal: false,
 			selectVal: 'Pending',
 			tagsVal: [],

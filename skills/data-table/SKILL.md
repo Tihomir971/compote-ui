@@ -9,7 +9,7 @@ description: >
 metadata:
   type: composition
   library: compote-ui
-  library_version: '0.92.0'
+  library_version: '0.94.0'
 requires:
   - component-usage
   - theming
@@ -185,13 +185,17 @@ of every filterable leaf column (not group headers, not `enableColumnFilter: fal
 column is filtered it stays visible, filled and in the primary color. Clicking it opens a popup
 titled with the column name, with a "Clear" button and the editor for the column's type:
 
-| Column `type`                       | Popup editor                           | Filter value                     |
-| ----------------------------------- | -------------------------------------- | -------------------------------- |
-| `number`, `currency`, `percent`     | From / To number inputs                | `[min?, max?]` (`inNumberRange`) |
-| `boolean`                           | All / Yes / No                         | `true` / `false`                 |
-| `select`                            | Search + checkbox list with row counts | array of options                 |
-| `date`, `date-time`                 | From / To date pickers                 | `[from?, to?]` as `YYYY-MM-DD`   |
-| anything else (`text`, `time`, ...) | Text search                            | string                           |
+| Column `type`                       | Popup editor                           | Filter value                   |
+| ----------------------------------- | -------------------------------------- | ------------------------------ |
+| `number`, `currency`, `percent`     | From / To number inputs + "(empty)"    | `[min?, max?, includeEmpty?]`  |
+| `boolean`                           | All / Yes / No                         | `true` / `false`               |
+| `select`                            | Search + checkbox list with row counts | array of options               |
+| `date`, `date-time`                 | From / To date pickers                 | `[from?, to?]` as `YYYY-MM-DD` |
+| anything else (`text`, `time`, ...) | Text search                            | string                         |
+
+From and To sit side by side when the editor is wide enough and stack otherwise. "(empty)" shows
+when the column has cells without a value; see "Number columns: range filter" in
+`references/column-options.md`.
 
 Edits apply immediately (text and number inputs after a 300ms debounce — also when the popup
 closes first). The header popups and `DataTable.ColumnFilter` edit the same table state, so a

@@ -66,6 +66,21 @@ Type defaults:
 
 Use one `grow: true` column to absorb extra horizontal space.
 
+## Number columns: range filter
+
+`number`, `currency` and `percent` columns filter by an inclusive range. The filter value is
+`[min?, max?]`; a third item `true` also keeps cells without a value (`null`, `undefined`, `''`,
+`NaN`), which a plain range leaves out. Without bounds it keeps only those cells:
+
+```ts
+table.getColumn('price')?.setFilterValue([10, 50]); // 10 to 50
+table.getColumn('price')?.setFilterValue([10, 50, true]); // 10 to 50, or no price
+table.getColumn('price')?.setFilterValue([undefined, undefined, true]); // no price
+```
+
+The editor offers this as an "(empty)" checkbox with a row count, when the column has such cells.
+A column with its own `filterFn` (including `'inNumberRange'`) doesn't get the checkbox.
+
 ## Date columns: display and filter
 
 `date`, `time` and `date-time` cells are read the same way for display and for the date filter,

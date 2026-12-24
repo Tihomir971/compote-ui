@@ -1,5 +1,10 @@
 import { DebouncedFilterEdits } from '#lib/utils/debounced-filter-edit.svelte';
-import { mergeRangeFilter, rangeBounds, type PendingRange } from '#lib/utils/range-filter';
+import {
+	mergeRangeFilter,
+	rangeBounds,
+	rangeIncludesEmpty,
+	type PendingRange
+} from '#lib/utils/range-filter';
 import { getFilterRevisions } from './filter-revisions.svelte';
 
 /** The slice of a TanStack column the filter editors read and write. */
@@ -108,11 +113,26 @@ export class ColumnFilterEditing {
 	}
 
 	editRange(column: FilterableColumn, which: 'min' | 'max', value: number | null): void {
+		this.#editRange(column, { [which]: value });
+	}
+
+	/** Whether the range filter also matches cells without a value. */
+	rangeEmpty(column: FilterableColumn): boolean {
+		const pending = this.#edits.range.get(column.id, this.#base(column));
+		return pending?.empty ?? rangeIncludesEmpty(column.getFilterValue());
+	}
+
+	// Debounced with the bounds: committing at once would make a bound still pending stale.
+	editRangeEmpty(column: FilterableColumn, empty: boolean): void {
+		this.#editRange(column, { empty });
+	}
+
+	#editRange(column: FilterableColumn, edit: PendingRange): void {
 		if (!this.#isActive(column.id)) return;
 		this.#edits.range.edit(
 			column.id,
 			this.#base(column),
-			(pending) => ({ ...pending, [which]: value }),
+			(pending) => ({ ...pending, ...edit }),
 			() => this.#base(column),
 			(pending) => column.setFilterValue(mergeRangeFilter(column.getFilterValue(), pending))
 		);

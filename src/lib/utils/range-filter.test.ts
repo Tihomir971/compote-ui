@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeRangeFilter, rangeBounds } from './range-filter';
+import { mergeRangeFilter, rangeBounds, rangeIncludesEmpty } from './range-filter';
 
 describe('rangeBounds', () => {
 	it('reads both bounds of a tuple', () => {
@@ -10,6 +10,14 @@ describe('rangeBounds', () => {
 	it('has no bounds without a filter value', () => {
 		expect(rangeBounds(undefined)).toEqual([undefined, undefined]);
 		expect(rangeBounds('5')).toEqual([undefined, undefined]);
+	});
+});
+
+describe('rangeIncludesEmpty', () => {
+	it('is set only by a third item of true', () => {
+		expect(rangeIncludesEmpty([1, 5, true])).toBe(true);
+		expect(rangeIncludesEmpty([1, 5])).toBe(false);
+		expect(rangeIncludesEmpty(undefined)).toBe(false);
 	});
 });
 
@@ -30,5 +38,20 @@ describe('mergeRangeFilter', () => {
 	it('removes the filter when both bounds end up empty', () => {
 		expect(mergeRangeFilter([1, undefined], { min: null })).toBeUndefined();
 		expect(mergeRangeFilter(undefined, {})).toBeUndefined();
+	});
+
+	it('adds, keeps and drops the empty part', () => {
+		expect(mergeRangeFilter([1, 5], { empty: true })).toEqual([1, 5, true]);
+		expect(mergeRangeFilter([1, 5, true], { max: 10 })).toEqual([1, 10, true]);
+		expect(mergeRangeFilter([1, 5, true], { empty: false })).toEqual([1, 5]);
+	});
+
+	it('keeps a filter for empty cells alone, and removes it when unticked', () => {
+		expect(mergeRangeFilter([1, undefined, true], { min: null })).toEqual([
+			undefined,
+			undefined,
+			true
+		]);
+		expect(mergeRangeFilter([undefined, undefined, true], { empty: false })).toBeUndefined();
 	});
 });

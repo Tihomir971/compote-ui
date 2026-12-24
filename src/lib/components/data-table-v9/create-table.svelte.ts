@@ -27,6 +27,7 @@ import {
 } from './data-table-utils';
 import { formatPhoneCellValue } from './phone-format';
 import { filterKindFor } from './column-filter-kind';
+import { numberRangeFilterFn } from './number-range-filter-fn';
 import { dateCellTimeZone, formatDateCell } from './date-cell';
 import {
 	isEmptyDateRange,
@@ -388,7 +389,7 @@ function getFilterFnForType<T extends RowData>(
 ): FilterFnOption<DataTableFeatures, RowData> | undefined {
 	switch (filterKindFor(column.type)) {
 		case 'range':
-			return 'inNumberRange';
+			return numberRangeFilterFn;
 		case 'boolean':
 			return 'equals';
 		case 'select':
