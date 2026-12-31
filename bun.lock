@@ -9,6 +9,7 @@
         "@fontsource-variable/nunito-sans": "^5.3.1",
         "@internationalized/date": "^3.12.4",
         "@tanstack/svelte-virtual": "^3.13.60",
+        "libphonenumber-js": "^1.13.17",
         "runed": "^0.38.0",
         "svelte-tel-input": "^4.3.5",
         "tailwind-merge": "^3.7.3",
