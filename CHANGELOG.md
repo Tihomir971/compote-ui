@@ -3,6 +3,73 @@
 Breaking changes are listed first in each release, with how to migrate. While the package is on
 `0.x`, a breaking change bumps the minor version (`0.89` → `0.90.0`), never only the patch.
 
+## 0.97.0
+
+### Breaking
+
+- **PhoneInput is a single input, without a country picker**, and `svelte-tel-input` is no longer a
+  dependency. A number typed without a calling code is one of `defaultCountry`, which now defaults
+  to `'RS'`; other countries are typed with `+` or `00`.
+
+  ```svelte
+  <!-- before -->
+  <PhoneInput bind:value bind:country defaultCountry="RS" initialFormat="national" />
+  <!-- after -->
+  <PhoneInput bind:value />
+  ```
+
+- **Removed props:** `country`, `initialFormat`, `placeholderFormat`, `options`,
+  `validationError`, `detailedValue`, `countryLabel`, `searchPlaceholder`, `noResultsText`,
+  `onValidityChange`, `onCountryChange`, `onLoad`. For the country of a number use
+  `parseAndFormatPhone` from `compote-ui/phone`.
+
+  ```svelte
+  <!-- after -->
+  <script>
+  	import { parseAndFormatPhone } from 'compote-ui/phone';
+  	const country = $derived(parseAndFormatPhone(value).country);
+  </script>
+
+  <!-- before -->
+  <PhoneInput bind:value bind:country />
+  <PhoneInput bind:value />
+  ```
+
+- **`value` of an invalid number is the typed text**, not a partial E.164 number. Check it before
+  saving it.
+
+  ```ts
+  // before: typing 06412 gave '+38106412'
+  // after: it gives '06412'
+  const phone = parseAndFormatPhone(value);
+  if (!phone.valid) return;
+  ```
+
+- **`onValueChange` receives a `ParsedPhone`** as its second argument.
+
+  ```svelte
+  <!-- before -->
+  <PhoneInput onValueChange={(value, detail) => detail?.countryCode} />
+  <!-- after -->
+  <PhoneInput onValueChange={(value, parsed) => parsed.country} />
+  ```
+
+- **A form is not submitted with an invalid number the user typed.** Set the browser's message with
+  `invalidMessage`.
+
+  ```svelte
+  <!-- before: submitted -->
+  <PhoneInput name="phone" />
+  <!-- after: blocked while invalid -->
+  <PhoneInput name="phone" invalidMessage="Unesite ispravan broj telefona" />
+  ```
+
+Find usages with `git grep -n "PhoneInput" -- "*.svelte"`.
+
+### Added
+
+- `compote-ui/phone`: `parseAndFormatPhone`, usable on the server.
+
 ## 0.96.0
 
 ### Breaking

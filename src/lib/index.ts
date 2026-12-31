@@ -93,7 +93,7 @@ export { default as PasswordInput } from './components/password-input/password-i
 export type { PasswordInputProps } from './components/password-input/types';
 
 export { default as PhoneInput } from './components/phone-input/phone-input.svelte';
-export type { PhoneInputProps } from './components/phone-input/types';
+export type { PhoneInputProps, ParsedPhone } from './components/phone-input/types';
 
 export * as Popover from './components/popover';
 

@@ -1,7 +1,5 @@
-// E.164 country calling codes (digits only, no leading '+'). Sourced once from
-// svelte-tel-input's country list — kept as a plain literal so the data-table
-// subpath never imports svelte-tel-input (and its libphonenumber-js dependency)
-// at runtime.
+// E.164 country calling codes (digits only, no leading '+'), kept as a plain literal so
+// that the data-table subpath never imports libphonenumber-js at runtime.
 const CALLING_CODES = new Set([
 	'1',
 	'7',

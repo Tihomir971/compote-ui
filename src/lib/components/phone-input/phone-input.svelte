@@ -1,65 +1,39 @@
+<script module lang="ts">
+	// The value last typed into any instance: another one bound to it must not take it for stored.
+	let typedValue: string | undefined;
+</script>
+
 <script lang="ts">
-	import { Select } from '@ark-ui/svelte/select';
 	import { useFieldContext } from '@ark-ui/svelte/field';
-	import { Portal } from '@ark-ui/svelte/portal';
-	import { useFilter } from '@ark-ui/svelte/locale';
 	import { onMount, untrack } from 'svelte';
-	import { TelInput, countries } from 'svelte-tel-input';
-	import type { CountryCode } from 'svelte-tel-input/types';
-	import type { PhoneInputProps } from './types';
-	import PhoneNumberInput from './phone-number-input.svelte';
-	import { detectPhoneCountry, getPhoneError } from '../../utils/phone-input';
-	import { createListCollection } from '../../utils/collections';
+	import { on } from 'svelte/events';
 	import { cn } from 'tailwind-variants';
-	import { PhCaretDown, PhCheck } from '#lib/icons';
-	import 'svelte-tel-input/styles/flags.css';
+	import { parseAndFormatPhone } from '../../utils/phone';
+	import type { PhoneInputProps } from './types';
 
-	interface CountryItem {
-		value: string;
-		label: string;
-		flagClass: string;
-		dialCode: string;
-	}
-
-	const countryItems: CountryItem[] = countries.map((c) => ({
-		value: c.iso2,
-		label: `${c.name} +${c.dialCode}`,
-		flagClass: `flag-${c.iso2.toLowerCase()}`,
-		dialCode: c.dialCode
-	}));
-	const baseCollection = createListCollection(countryItems);
-
-	let filterText = $state('');
-	const filters = useFilter({ sensitivity: 'base' });
-	const collection = $derived(
-		filterText
-			? baseCollection.filter((label) => filters().contains(label, filterText))
-			: baseCollection
-	);
+	const DEFAULT_INVALID_MESSAGE = 'Enter a valid phone number';
 
 	let {
 		value = $bindable(''),
-		country = $bindable(null),
 		valid = $bindable(false),
-		validationError = $bindable(null),
-		detailedValue = $bindable(null),
 		el = $bindable(),
-		defaultCountry,
+		defaultCountry = 'RS',
 		defaultValue,
-		initialFormat = 'international',
 		label,
 		layout = 'vertical',
 		id,
 		name,
-		countryLabel = 'Country',
-		searchPlaceholder = 'Search',
-		noResultsText = 'No results found',
+		placeholder,
 		disabled,
 		readonly,
 		invalid,
+		invalidMessage,
 		required,
 		class: className,
 		onValueChange,
+		oninput,
+		onblur,
+		oninvalid,
 		'aria-invalid': ariaInvalid,
 		'aria-describedby': ariaDescribedby,
 		...restProps
@@ -70,38 +44,122 @@
 	const field = useFieldContext();
 	const inputId = $derived(id ?? field?.()?.ids.control ?? `${uid}-number`);
 
-	// Fixed for the component's lifetime: switching would replace the input.
-	const ownInput = untrack(() => initialFormat === 'national' || !!defaultCountry);
-
-	// Resolved before anything renders, so that the server's markup already has the flag.
-	const initial = untrack(() => {
-		const resolved = detectPhoneCountry(value, country) ?? country ?? defaultCountry ?? null;
-		if (resolved !== country) country = resolved;
-		if (value) {
-			validationError = getPhoneError(value, resolved, !!required, restProps.options);
-			valid = validationError === null;
-		}
-		return { value, country: resolved };
-	});
-
-	const selectedItem = $derived(countryItems.find((c) => c.value === country));
 	const isRequired = $derived(required ?? field?.()?.required ?? false);
 	const isDisabled = $derived(disabled ?? field?.()?.disabled ?? false);
 	const isReadOnly = $derived(readonly ?? field?.()?.readOnly ?? false);
 	const fieldInvalid = $derived(!!field?.()?.invalid);
-	const showInvalid = $derived(invalid ?? (fieldInvalid || (value.length > 0 && !valid)));
 	const describedBy = $derived(
 		[ariaDescribedby, field?.()?.ariaDescribedby].filter(Boolean).join(' ') || undefined
 	);
+
+	const parse = (next: string) => parseAndFormatPhone(next, defaultCountry);
+	const isValid = (next: string) => (next.trim() ? parse(next).valid : !isRequired);
+
+	/** The visible text. Only a user's edit or a change of `value` writes it. */
+	let text = $state(untrack(() => parse(value ?? '').display));
+	/** The last `value` seen, to tell a change from outside from the component's own. */
+	let seen = untrack(() => value ?? '');
+	let seenCountry = untrack(() => defaultCountry);
+	/** The value that did not come from the user. It never blocks a form. */
+	let baseline = $state(seen);
+	/** Set by leaving the field or trying to submit, cleared by editing. */
+	let touched = $state(false);
+
+	const initial = seen;
+	// Before anything renders, so that a binding is right on the server too.
+	untrack(() => (valid = isValid(seen)));
+
+	const parsed = $derived(parse(value ?? ''));
+	const foreignCountry = $derived(
+		parsed.valid && parsed.country !== defaultCountry ? parsed.country : null
+	);
+	const showInvalid = $derived(invalid ?? (fieldInvalid || (touched && !valid)));
+
+	/** Why the browser should not submit the form, or `''`. */
+	function validityMessage(next: string, shown: string): string {
+		const blocks = next.trim()
+			? next !== baseline && !parse(next).valid
+			: // Only spaces satisfy the native `required`, which sees the text.
+				isRequired && (next !== '' || shown !== '');
+		return blocks ? invalidMessage || DEFAULT_INVALID_MESSAGE : '';
+	}
 
 	// The visible input shows the number formatted, so once the page is alive the name moves to
 	// a hidden input that holds `value`. Without JavaScript the visible input is what submits.
 	let mounted = $state(false);
 	let hidden = $state<HTMLInputElement>();
-	let numberInput = $state<ReturnType<typeof PhoneNumberInput>>();
-	let resets = $state(0);
 	onMount(() => {
 		mounted = true;
+	});
+
+	// Typed into the server-rendered input before the page came alive. Read now: hydration
+	// overwrites the input with `text`.
+	const server =
+		typeof document === 'undefined'
+			? null
+			: (document.getElementById(untrack(() => inputId)) as HTMLInputElement | null);
+	const early = server && server.value !== server.defaultValue ? server.value : undefined;
+
+	/** Applies an edit of the input's text, made by the user. */
+	function edit(node: HTMLInputElement, inputType: string | undefined) {
+		const raw = node.value;
+		const result = parse(raw);
+		const next = result.e164 ?? raw.trim();
+		const changed = next !== seen;
+
+		// A number that arrived whole (paste, drop, autofill) is formatted at once; typed text
+		// is left alone, so that the caret does not move.
+		const whole = !inputType || /^insert(FromPaste|FromDrop|ReplacementText)$/.test(inputType);
+		text = whole && result.valid ? result.display : raw;
+		if (node.value !== text) node.value = text;
+
+		value = seen = typedValue = next;
+		valid = isValid(next);
+		touched = false;
+		// At once: a form may read its fields on this same input event.
+		if (hidden) hidden.value = next;
+		node.setCustomValidity(validityMessage(next, raw));
+		if (changed) onValueChange?.(next, result);
+	}
+
+	// Not `oninput`: Svelte delegates that to the root, after the form's own listeners have run.
+	function listen(node: HTMLInputElement) {
+		return on(node, 'input', (event) => {
+			edit(node, (event as InputEvent).inputType);
+			oninput?.(event as Event & { currentTarget: EventTarget & HTMLInputElement });
+		});
+	}
+
+	onMount(() => {
+		if (early !== undefined && el) {
+			el.value = early;
+			edit(el, 'insertText');
+		}
+	});
+
+	// Follows a `value` that was set from outside.
+	$effect.pre(() => {
+		const next = value ?? '';
+		const country = defaultCountry;
+		untrack(() => {
+			if (next === seen && country === seenCountry) return;
+			if (next !== seen) {
+				if (next !== typedValue) baseline = next;
+				touched = false;
+			}
+			seen = next;
+			seenCountry = country;
+			text = parse(next).display;
+		});
+	});
+
+	$effect.pre(() => {
+		const next = isValid(value ?? '');
+		untrack(() => (valid = next));
+	});
+
+	$effect(() => {
+		el?.setCustomValidity(validityMessage(value ?? '', text));
 	});
 
 	// A reset empties the visible input behind the component's back.
@@ -109,37 +167,25 @@
 		const form = el?.form;
 		if (!form) return;
 		function onReset(event: Event) {
+			const before = seen;
 			setTimeout(() => {
 				if (event.defaultPrevented) return;
-				const next = defaultValue ?? initial.value;
-				if (next !== value) value = next;
-				country = detectPhoneCountry(next, initial.country) ?? defaultCountry ?? initial.country;
-				if (ownInput) numberInput?.redisplay();
-				else resets++;
+				const next = defaultValue ?? initial;
+				value = seen = baseline = next;
+				valid = isValid(next);
+				text = parse(next).display;
+				touched = false;
+				if (el) {
+					el.value = text;
+					el.setCustomValidity(validityMessage(next, text));
+				}
+				if (hidden) hidden.value = next;
+				// A remote form has read the fields by now, still with the old value.
+				if (next !== before) onValueChange?.(next, parse(next));
 			});
 		}
 		form.addEventListener('reset', onReset);
 		return () => form.removeEventListener('reset', onReset);
-	});
-
-	const inputProps = $derived({
-		...restProps,
-		id: inputId,
-		name: mounted ? null : name,
-		disabled: isDisabled,
-		readonly: isReadOnly,
-		required: isRequired,
-		defaultCountry,
-		initialFormat,
-		onValueChange: ((next, details) => {
-			// At once: a form may read its fields on this same input event.
-			if (hidden) hidden.value = next;
-			onValueChange?.(next, details);
-		}) satisfies PhoneInputProps['onValueChange'],
-		'aria-invalid': ariaInvalid ?? (showInvalid && (invalid || fieldInvalid) ? true : undefined),
-		'aria-describedby': describedBy,
-		class:
-			'h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-ink-dim disabled:cursor-not-allowed'
 	});
 </script>
 
@@ -163,94 +209,41 @@
 		)}
 		data-disabled={isDisabled ? '' : undefined}
 	>
-		<Select.Root
-			{collection}
-			value={country ? [country] : []}
-			onValueChange={(details) => {
-				const next = (details.items[0]?.value as CountryCode | undefined) ?? null;
-				if (ownInput) numberInput?.pick(next);
-				else country = next;
-			}}
-			onOpenChange={(details) => {
-				if (!details.open) filterText = '';
-			}}
+		<input
+			inputmode="tel"
+			autocomplete="tel"
+			{...restProps}
+			bind:this={el}
+			type="tel"
+			id={inputId}
+			name={mounted ? null : name}
+			value={text}
+			placeholder={placeholder ?? (defaultCountry === 'RS' ? '064 123 4567' : undefined)}
 			disabled={isDisabled}
-			readOnly={isReadOnly}
-			class="h-9 shrink-0"
-			ids={{ hiddenSelect: `${uid}-select`, label: `${uid}-select-label` }}
-		>
-			<Select.Control class="h-full">
-				<Select.Trigger
-					aria-label={countryLabel}
-					class="flex h-9 cursor-pointer items-center gap-1.5 rounded-l-md border-r px-2.5 text-sm transition-colors outline-none hover:bg-surface-2 active:bg-surface-2 data-disabled:cursor-not-allowed data-disabled:hover:bg-transparent"
-				>
-					{#if selectedItem}
-						<span
-							class="flag {selectedItem.flagClass} shrink-0 rounded-xs shadow-[inset_0_0_0_1px_var(--compote-border)]"
-						></span>
-					{:else}
-						<span class="text-ink-dim">{countryLabel}</span>
-					{/if}
-					<PhCaretDown class="size-3 shrink-0 text-ink-dim" />
-				</Select.Trigger>
-			</Select.Control>
-			<Portal>
-				<Select.Positioner>
-					<Select.Content
-						class="z-200 flex max-h-72 min-w-52 flex-col overflow-hidden rounded-md border bg-surface-document p-1 shadow-md data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
-					>
-						<input
-							type="text"
-							bind:value={filterText}
-							placeholder={searchPlaceholder}
-							class="mb-1 shrink-0 rounded-sm border bg-surface-1 px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-ring"
-							onkeydown={(e) => e.stopPropagation()}
-						/>
-						<div class="overflow-auto">
-							{#each collection.items as item (item.value)}
-								<Select.Item
-									{item}
-									class="relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm text-ink transition-colors select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-surface-1 data-[state=checked]:bg-surface-1"
-								>
-									<span
-										class="flag {item.flagClass} shrink-0 rounded-xs shadow-[inset_0_0_0_1px_var(--compote-border)]"
-									></span>
-									<Select.ItemText class="flex-1 truncate">{item.label}</Select.ItemText>
-									<Select.ItemIndicator class="absolute right-2 flex items-center justify-center">
-										<PhCheck class="size-3.5" />
-									</Select.ItemIndicator>
-								</Select.Item>
-							{:else}
-								<div class="py-2 text-center text-sm text-ink-dim">{noResultsText}</div>
-							{/each}
-						</div>
-					</Select.Content>
-				</Select.Positioner>
-			</Portal>
-		</Select.Root>
-		{#if ownInput}
-			<PhoneNumberInput
-				bind:this={numberInput}
-				bind:value
-				bind:country
-				bind:valid
-				bind:validationError
-				bind:detailedValue
-				bind:el
-				{...inputProps}
-			/>
-		{:else}
-			{#key resets}
-				<TelInput
-					bind:value
-					bind:country
-					bind:valid
-					bind:validationError
-					bind:detailedValue
-					bind:el
-					{...inputProps}
-				/>
-			{/key}
+			readonly={isReadOnly}
+			required={isRequired}
+			aria-invalid={ariaInvalid ?? (showInvalid ? true : undefined)}
+			aria-describedby={describedBy}
+			class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-ink-dim disabled:cursor-not-allowed"
+			{@attach listen}
+			onblur={(event) => {
+				if (!isDisabled && !isReadOnly) {
+					touched = true;
+					const result = parse(value ?? '');
+					if (result.valid) {
+						text = result.display;
+						event.currentTarget.value = text;
+					}
+				}
+				onblur?.(event);
+			}}
+			oninvalid={(event) => {
+				touched = true;
+				oninvalid?.(event);
+			}}
+		/>
+		{#if foreignCountry}
+			<span class="shrink-0 pr-3 text-xs font-medium text-ink-dim">{foreignCountry}</span>
 		{/if}
 	</div>
 	{#if name && mounted}
@@ -258,7 +251,7 @@
 			bind:this={hidden}
 			type="hidden"
 			{name}
-			{value}
+			value={value ?? ''}
 			disabled={isDisabled}
 			form={restProps.form}
 		/>

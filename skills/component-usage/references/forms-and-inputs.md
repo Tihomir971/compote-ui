@@ -199,49 +199,39 @@ pass `name` and it's included in `FormData` directly, no hidden input needed.
 
 ## PhoneInput
 
-International phone input wrapping `svelte-tel-input`. `value` is always E.164
-(e.g. `+381641234567`); `country` is an ISO 3166-1 alpha-2 code.
+A single phone number input, without a country picker. `value` is E.164 (`+381641234567`) while the
+number is valid, the typed text while it is not, and `''` while empty.
 
 ```svelte
-<PhoneInput
-	label="Telefon"
-	name="phone"
-	bind:value={phone}
-	defaultCountry="RS"
-	initialFormat="national"
-	required
-	countryLabel="Država"
-	searchPlaceholder="Pretraga"
-	noResultsText="Nema rezultata"
-/>
-```
-
-Anatomy: label, country button (Ark UI `Select` with search), number input. Helper and error text
-come from a surrounding `Field.Root`, as for the other inputs:
-
-```svelte
-<Field.Root required errorText={error}>
+<Field.Root errorText={error} helperText="Za inostrane brojeve unesite +49...">
 	<Field.Label>Telefon</Field.Label>
-	<PhoneInput bind:value={phone} defaultCountry="RS" initialFormat="national" />
+	<PhoneInput name="phone" bind:value={phone} bind:valid />
 </Field.Root>
 ```
 
-- `defaultCountry`: flag while there is no value. With a value, country and flag come from the
-  number. It never writes `value`. It is read once, when the component is created.
-- `initialFormat="national"`: a number of the home country (`defaultCountry`, else the selected
-  country) is shown with its trunk prefix (`064 1234567`); a foreign one stays international.
-  Grouping is libphonenumber's.
-- With `defaultCountry` or `initialFormat="national"`, `value` changes only when the user types or
-  picks another country (picking one clears the number), and `onValueChange` fires only then.
-- `name`: submits `value` (E.164) through a hidden input. The server render puts the name on the
-  visible input, so without JavaScript the form submits the number as shown (`064 1234567`):
-  normalize it on the server.
+- `defaultCountry` (`'RS'`): a number typed without `+` or `00` is one of this country, and its
+  numbers are shown in national format (`064 123 4567`). Others are shown international, with their
+  ISO code inside the field.
+- The typed text is formatted on blur, paste and autofill. `value` changes only when the user
+  edits; a stored value is never rewritten.
+- `bind:valid`: a valid number, or empty and not `required`. Read it, do not set it.
+- A form is not submitted with an invalid number the user typed; `invalidMessage` is the browser's
+  message. A stored value the user did not touch does not block.
+- `name`: submits `value` through a hidden input. The server render puts the name on the visible
+  input, so without JavaScript the form submits the number as shown: parse it on the server.
 - Inside a `Field.Root` the input takes that field's id, required, invalid, disabled and readonly
-  state.
-- A form reset restores `defaultValue`, else the value the component started with.
-- `countryLabel`, `searchPlaceholder`, `noResultsText`: UI texts. Country names are English.
-- `bind:valid`, `bind:country`, `options?: TelInputOptions` (`autoPlaceholder`, `spaces`,
-  `validateOn`, `allowedCountries`, `lockCountry`).
+  state. A form reset restores `defaultValue`, else the value the component started with, and
+  calls `onValueChange` if that changes the value.
+- `label`, `layout`, `invalid`, and the usual input attributes.
+
+The check on the client is not enough for stored data; repeat it on the server, or anywhere without
+a DOM, with `compote-ui/phone`:
+
+```ts
+import { parseAndFormatPhone } from 'compote-ui/phone';
+
+const { valid, display, e164, country } = parseAndFormatPhone(input, 'RS');
+```
 
 With a SvelteKit remote form, pass the field's name and value and report changes back:
 
