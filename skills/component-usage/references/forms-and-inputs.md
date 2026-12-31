@@ -210,14 +210,21 @@ International phone input wrapping `svelte-tel-input`. `value` is always E.164
 	defaultCountry="RS"
 	initialFormat="national"
 	required
-	errorText={error ?? null}
 	countryLabel="Država"
 	searchPlaceholder="Pretraga"
 	noResultsText="Nema rezultata"
 />
 ```
 
-Anatomy: label, country button (Ark UI `Select` with search), number input, message line.
+Anatomy: label, country button (Ark UI `Select` with search), number input. Helper and error text
+come from a surrounding `Field.Root`, as for the other inputs:
+
+```svelte
+<Field.Root required errorText={error}>
+	<Field.Label>Telefon</Field.Label>
+	<PhoneInput bind:value={phone} defaultCountry="RS" initialFormat="national" />
+</Field.Root>
+```
 
 - `defaultCountry`: flag while there is no value. With a value, country and flag come from the
   number. It never writes `value`. It is read once, when the component is created.
@@ -229,9 +236,8 @@ Anatomy: label, country button (Ark UI `Select` with search), number input, mess
 - `name`: submits `value` (E.164) through a hidden input. The server render puts the name on the
   visible input, so without JavaScript the form submits the number as shown (`064 1234567`):
   normalize it on the server.
-- `label`, `required`, `helperText`, `errorText`, `id`: as in `Field`. Passing either message prop
-  (`null` when there is none) keeps the message line reserved. Inside a `Field.Root`, leave the
-  message props out and the input uses that field's ids, required state and messages.
+- Inside a `Field.Root` the input takes that field's id, required, invalid, disabled and readonly
+  state.
 - A form reset restores `defaultValue`, else the value the component started with.
 - `countryLabel`, `searchPlaceholder`, `noResultsText`: UI texts. Country names are English.
 - `bind:valid`, `bind:country`, `options?: TelInputOptions` (`autoPlaceholder`, `spaces`,
@@ -240,11 +246,13 @@ Anatomy: label, country button (Ark UI `Select` with search), number input, mess
 With a SvelteKit remote form, pass the field's name and value and report changes back:
 
 ```svelte
-<PhoneInput
-	{...form.fields.phone.as('tel', initial)}
-	onValueChange={(value) => form.fields.phone.set(value)}
-	errorText={form.fields.phone.issues()?.[0]?.message ?? null}
-/>
+<Field.Root errorText={form.fields.phone.issues()?.[0]?.message}>
+	<Field.Label>Phone</Field.Label>
+	<PhoneInput
+		{...form.fields.phone.as('tel', initial)}
+		onValueChange={(value) => form.fields.phone.set(value)}
+	/>
+</Field.Root>
 ```
 
 ## Listbox
