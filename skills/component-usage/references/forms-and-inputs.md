@@ -200,21 +200,52 @@ pass `name` and it's included in `FormData` directly, no hidden input needed.
 ## PhoneInput
 
 International phone input wrapping `svelte-tel-input`. `value` is always E.164
-(e.g. `+12015550123`); `country` is an ISO 3166-1 alpha-2 code.
+(e.g. `+381641234567`); `country` is an ISO 3166-1 alpha-2 code.
 
 ```svelte
-<script lang="ts">
-	let phone = $state('');
-	let country = $state<CountryCode | null>('US');
-	let valid = $state(false);
-</script>
-
-<PhoneInput label="Phone" bind:value={phone} bind:country bind:valid />
+<PhoneInput
+	label="Telefon"
+	name="phone"
+	bind:value={phone}
+	defaultCountry="RS"
+	initialFormat="national"
+	required
+	errorText={error ?? null}
+	countryLabel="Država"
+	searchPlaceholder="Pretraga"
+	noResultsText="Nema rezultata"
+/>
 ```
 
-`options?: TelInputOptions` (from `svelte-tel-input/types`) configures parsing/validation:
-`autoPlaceholder`, `spaces`, `validateOn`, `allowedCountries`, `lockCountry`. The country picker is
-an Ark UI `Select` (not a native `<select>`) with no search/filter yet.
+Anatomy: label, country button (Ark UI `Select` with search), number input, message line.
+
+- `defaultCountry`: flag while there is no value. With a value, country and flag come from the
+  number. It never writes `value`. It is read once, when the component is created.
+- `initialFormat="national"`: a number of the home country (`defaultCountry`, else the selected
+  country) is shown with its trunk prefix (`064 1234567`); a foreign one stays international.
+  Grouping is libphonenumber's.
+- With `defaultCountry` or `initialFormat="national"`, `value` changes only when the user types or
+  picks another country (picking one clears the number), and `onValueChange` fires only then.
+- `name`: submits `value` (E.164) through a hidden input. The server render puts the name on the
+  visible input, so without JavaScript the form submits the number as shown (`064 1234567`):
+  normalize it on the server.
+- `label`, `required`, `helperText`, `errorText`, `id`: as in `Field`. Passing either message prop
+  (`null` when there is none) keeps the message line reserved. Inside a `Field.Root`, leave the
+  message props out and the input uses that field's ids, required state and messages.
+- A form reset restores `defaultValue`, else the value the component started with.
+- `countryLabel`, `searchPlaceholder`, `noResultsText`: UI texts. Country names are English.
+- `bind:valid`, `bind:country`, `options?: TelInputOptions` (`autoPlaceholder`, `spaces`,
+  `validateOn`, `allowedCountries`, `lockCountry`).
+
+With a SvelteKit remote form, pass the field's name and value and report changes back:
+
+```svelte
+<PhoneInput
+	{...form.fields.phone.as('tel', initial)}
+	onValueChange={(value) => form.fields.phone.set(value)}
+	errorText={form.fields.phone.issues()?.[0]?.message ?? null}
+/>
+```
 
 ## Listbox
 

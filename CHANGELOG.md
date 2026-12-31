@@ -3,6 +3,43 @@
 Breaking changes are listed first in each release, with how to migrate. While the package is on
 `0.x`, a breaking change bumps the minor version (`0.89` → `0.90.0`), never only the patch.
 
+## 0.95.0
+
+### Breaking
+
+- **PhoneInput: `initialFormat="national"` shows the trunk prefix**, keeps it while typing, and
+  `onValueChange` / `value` change only when the user edits the field. A number of another country
+  than `defaultCountry` (or the selected country) stays international.
+
+  ```svelte
+  <!-- value="+381641234567" showed 64 1234567, and now shows 064 1234567 -->
+  <PhoneInput bind:value initialFormat="national" />
+  ```
+
+- **PhoneInput: `name` submits the E.164 value** from a hidden input, not the formatted text.
+
+  ```svelte
+  <!-- Submitted "+381 64 1234567", now "+381641234567" -->
+  <PhoneInput name="phone" bind:value />
+  ```
+
+- **PhoneInput is a `Field`.** It renders a `role="group"` root, and inside your own `Field.Root`
+  the number input takes that field's id, required and invalid state.
+
+Find usages with `git grep -n "PhoneInput" -- "*.svelte"`.
+
+### Added
+
+- **PhoneInput:** `defaultCountry` (flag while empty), `helperText`, `errorText`, `id`,
+  `defaultValue`, and the UI texts `countryLabel`, `searchPlaceholder`, `noResultsText`.
+- `libphonenumber-js` is now a direct dependency (it already came with `svelte-tel-input`).
+
+### Fixed
+
+- **PhoneInput shows the flag of a stored number in the server render**, and a valid one is no
+  longer marked invalid before hydration.
+- **PhoneInput keeps value and display together after a form reset.**
+
 ## Unreleased
 
 ### Breaking
