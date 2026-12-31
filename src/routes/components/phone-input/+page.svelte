@@ -82,7 +82,6 @@
 				defaultCountry="RS"
 				initialFormat="national"
 				required
-				helperText="E.g. 064 123 4567"
 			/>
 			<PhoneInput
 				label="Stored number"
@@ -91,7 +90,6 @@
 				bind:value={storedValue}
 				defaultCountry="RS"
 				initialFormat="national"
-				errorText={storedValue ? null : 'Phone number is required.'}
 			/>
 			<PhoneInput
 				label="Stored foreign number"

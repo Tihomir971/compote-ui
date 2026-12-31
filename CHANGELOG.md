@@ -3,6 +3,23 @@
 Breaking changes are listed first in each release, with how to migrate. While the package is on
 `0.x`, a breaking change bumps the minor version (`0.89` → `0.90.0`), never only the patch.
 
+## 0.96.0
+
+### Breaking
+
+- **PhoneInput: `helperText` and `errorText` are gone** and it no longer renders its own `Field`.
+  Wrap it in `Field.Root`, as the other inputs.
+
+  ```svelte
+  <!-- before -->
+  <PhoneInput label="Phone" errorText={error} />
+  <!-- after -->
+  <Field.Root errorText={error}>
+  	<Field.Label>Phone</Field.Label>
+  	<PhoneInput />
+  </Field.Root>
+  ```
+
 ## 0.95.0
 
 ### Breaking
@@ -23,8 +40,7 @@ Breaking changes are listed first in each release, with how to migrate. While th
   <PhoneInput name="phone" bind:value />
   ```
 
-- **PhoneInput is a `Field`.** It renders a `role="group"` root, and inside your own `Field.Root`
-  the number input takes that field's id, required and invalid state.
+- **PhoneInput inside your own `Field.Root`** takes that field's id, required and invalid state.
 
 Find usages with `git grep -n "PhoneInput" -- "*.svelte"`.
 

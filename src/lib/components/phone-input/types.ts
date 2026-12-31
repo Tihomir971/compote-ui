@@ -19,10 +19,6 @@ export interface PhoneInputProps extends Omit<
 	id?: string;
 	/** Submits `value` (E.164) with the form. */
 	name?: string | null;
-	/** Shown under the input. Pass `null` when there is none to keep the line reserved. */
-	helperText?: string | null;
-	/** Shown under the input instead of `helperText`, and marks the field invalid. */
-	errorText?: string | null;
 	/** Accessible name of the country button, and its text while no country is selected. */
 	countryLabel?: string;
 	searchPlaceholder?: string;

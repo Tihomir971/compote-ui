@@ -38,19 +38,11 @@ describe('PhoneInput server render', () => {
 		expect(html({ countryLabel: 'Država' })).toContain('aria-label="Država"');
 	});
 
-	it('ties the error to the input', () => {
-		const body = html({ id: 'tel', label: 'Phone', errorText: 'Wrong.', required: true });
-		const described = input({ errorText: 'Wrong.' }).match(/aria-describedby="([^"]+)"/)?.[1];
-		expect(described).toBeTruthy();
-		expect(body).toContain('Wrong.');
+	it('leaves messages to a surrounding Field and marks its own label when required', () => {
+		const body = html({ id: 'tel', label: 'Phone', required: true });
 		expect(body).toContain('for="tel"');
-		expect(input({ errorText: 'Wrong.' })).toContain('aria-invalid="true"');
-		expect(body).toContain('required-indicator');
-	});
-
-	it('ties the helper text to the input', () => {
-		const tag = input({ helperText: 'Mobile.' });
-		const id = tag.match(/aria-describedby="([^"]+)"/)?.[1];
-		expect(html({ helperText: 'Mobile.' })).toContain(`id="${id}"`);
+		expect(body).toContain('text-danger">*<');
+		expect(body).not.toContain('data-scope="field"');
+		expect(input({ invalid: true, 'aria-invalid': true })).toContain('aria-invalid="true"');
 	});
 });
