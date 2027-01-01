@@ -93,12 +93,16 @@
 	});
 
 	// Typed into the server-rendered input before the page came alive. Read now: hydration
-	// overwrites the input with `text`.
+	// overwrites the input with `text`. Only the server's markup counts (`data-phone-ssr`): an input
+	// that this one replaces on the client can have the same id.
 	const server =
 		typeof document === 'undefined'
 			? null
 			: (document.getElementById(untrack(() => inputId)) as HTMLInputElement | null);
-	const early = server && server.value !== server.defaultValue ? server.value : undefined;
+	const early =
+		server?.hasAttribute('data-phone-ssr') && server.value !== server.defaultValue
+			? server.value
+			: undefined;
 
 	/** Applies an edit of the input's text, made by the user. */
 	function edit(node: HTMLInputElement, inputType: string | undefined) {
@@ -216,6 +220,7 @@
 			bind:this={el}
 			type="tel"
 			id={inputId}
+			data-phone-ssr={mounted ? undefined : ''}
 			name={mounted ? null : name}
 			value={text}
 			placeholder={placeholder ?? (defaultCountry === 'RS' ? '064 123 4567' : undefined)}

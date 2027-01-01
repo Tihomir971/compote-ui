@@ -3,6 +3,13 @@
 Breaking changes are listed first in each release, with how to migrate. While the package is on
 `0.x`, a breaking change bumps the minor version (`0.89` → `0.90.0`), never only the patch.
 
+## 0.97.1
+
+### Fixed
+
+- **PhoneInput no longer takes over the text of an input it replaces** (a field that switches its
+  input by type), which left the number unformatted and changed `value` without an edit.
+
 ## 0.97.0
 
 ### Breaking

@@ -20,6 +20,8 @@ describe('PhoneInput server render', () => {
 		expect(tag).toContain('value="064 123 4567"');
 		expect(tag).toContain('name="phone"');
 		expect(tag).toContain('id="tel"');
+		// What tells the component that text typed into this input came before hydration.
+		expect(tag).toContain('data-phone-ssr');
 		expect(tag).toContain('inputmode="tel"');
 		expect(tag).toContain('autocomplete="tel"');
 		expect(tag).not.toContain('aria-invalid');
