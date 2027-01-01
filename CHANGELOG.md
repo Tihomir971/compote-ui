@@ -3,6 +3,13 @@
 Breaking changes are listed first in each release, with how to migrate. While the package is on
 `0.x`, a breaking change bumps the minor version (`0.89` → `0.90.0`), never only the patch.
 
+## 0.97.2
+
+### Fixed
+
+- **`helperText` and `errorText` on `Field.Root` are styled like `Field.HelperText` and
+  `Field.ErrorText`.** They took the font size and color of the page.
+
 ## 0.97.1
 
 ### Fixed

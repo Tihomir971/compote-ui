@@ -2,6 +2,8 @@
 	import { Field } from '@ark-ui/svelte/field';
 	import type { FieldRootProps } from './types';
 	import { cn } from 'tailwind-variants';
+	import ErrorText from './field-error-text.svelte';
+	import HelperText from './field-helper-text.svelte';
 
 	let {
 		form,
@@ -35,9 +37,9 @@
 >
 	{@render children?.()}
 	{#if resolvedError}
-		<Field.ErrorText>{resolvedError}</Field.ErrorText>
+		<ErrorText>{resolvedError}</ErrorText>
 	{:else if helperText}
-		<Field.HelperText>{helperText}</Field.HelperText>
+		<HelperText>{helperText}</HelperText>
 	{:else if !hideMessageLine}
 		<!--
 			Holds the message line open so a field does not change height when an

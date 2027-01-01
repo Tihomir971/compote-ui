@@ -25,6 +25,18 @@ function hasSpacer(props: Record<string, unknown>): boolean {
 	return /aria-hidden="true"/.test(body);
 }
 
+// The props and the parts are two ways to write the same line, so they have to look alike.
+describe('message style', () => {
+	it.each([
+		['helperText', { helperText: 'At least 8 characters.' }, ['text-xs', 'text-ink-dim']],
+		['errorText', { errorText: 'Too short.' }, ['text-xs', 'font-medium', 'text-danger']]
+	])('styles the %s prop like its part', (_label, props, classes) => {
+		const { body } = render(Field as Component, { props });
+		const shown = body.match(/class="([^"]*)"[^>]*>(?:<!--[^>]*-->)*[^<]*\./)?.[1].split(' ');
+		expect(shown).toEqual(expect.arrayContaining(classes));
+	});
+});
+
 // The regression this guards is silent: Ark's Field.ErrorText renders only when
 // the field context says invalid, so an `errorText` that did not also imply
 // `invalid` would be swallowed with no warning anywhere.
